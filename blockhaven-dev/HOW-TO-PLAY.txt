@@ -1,0 +1,21 @@
+BLOCKHAVEN - how to start it
+1. Open Terminal and run:   cd ~/Desktop/blockhaven && python3 -m http.server 8000
+2. Open your browser to:     http://localhost:8000
+(Leave the Terminal window open while you play.)
+
+GETTING STARTED (Survival)
+- Hold break on a tree trunk to get Logs.
+- Open your bag (E, the BAG button, or Y on a controller) and press "Recipes".
+- Logs -> Planks.  4 Planks in a square -> Workbench.
+- Place the Workbench and use it (right-click, the place button, or LT) to get the 3x3 grid.
+- Make a Wooden Pickaxe so stone and ores drop something. Every recipe has an Insta-craft button.
+
+WORLDS: keep up to 3. Play / Delete / Create from the Play screen. They save by themselves.
+
+FRIENDS: open a world, pause, press "Invite Friends" and share the 5-letter code.
+Friends press "Play with Friends" and type it in. Needs the internet.
+
+CONTROLLER: pair it with Bluetooth first, then press any button in the game.
+Left stick move, right stick look, A jump (double-tap to fly in Creative), B sneak,
+RT break, LT place/use, LB/RB hotbar, Y bag, Start pause. In menus the left stick moves
+a pointer: A click, X split, Y quick-move, B back.
