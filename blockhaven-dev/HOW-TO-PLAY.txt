@@ -33,3 +33,15 @@ NEW IN THIS VERSION
 - Emberlands: build a 4 wide x 5 tall obsidian frame, then light it with a Fire Starter.
   Step in to travel. Single player only.
 - Shovel + USE on grass makes farmland (sneak for a path). Plant seeds and grow wheat.
+
+DROPPED ITEMS, CAVES AND BIOMES
+- Things you mine or monsters leave behind now drop on the ground as little spinning
+  items. Walk over them to pick them up. They float in water and burn up in lava.
+- Press Q to throw one of what you are holding (Ctrl+Q throws the whole stack).
+- Broken chests and furnaces spill their stuff on the ground.
+- 20 places to explore: Meadow, Forest, Dark Forest, Pale Forest, Blossom Grove,
+  Pine Forest, Snowy Pines, Snowfields, Ice Spires, Jungle, Savanna, Bog, Desert,
+  Red Mesa, Mushroom Shore, Mountain Peaks, Beach, Snowy Beach, Ocean, Frozen Ocean.
+  Press F3 to see which one you are in.
+- Caves are much bigger: winding tunnels, giant caverns, deep canyons, mossy glades,
+  mushrooms, glowing crystals, underground lakes and lava at the very bottom.

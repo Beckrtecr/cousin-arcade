@@ -636,6 +636,58 @@ paintTile("bookshelf", ({ put, r, shade, rgb }) => {
   for (let y = 0; y < TS; y++) for (let x = 0; x < TS; x++) put(x, y, shade(rgb("#b8874e"), 1 + (r() - .5) * .1));
   for (const y0 of [2, 9]) for (let x = 1; x < 15; x++) { const c = ["#a8323a", "#3a5fd6", "#4caf3c", "#8e4ad6", "#d8b04a"][(x * 7 + y0) % 5]; for (let y = y0; y < y0 + 5; y++) put(x, y, shade(rgb(c), x % 3 === 0 ? .7 : 1)); }
 });
+// ---- biome blocks ----
+const leafTile = (name, base, holes = .14, dots) => paintTile(name, ({ put, r, shade, rgb }) => {
+  const c = rgb(base);
+  for (let y = 0; y < TS; y++) for (let x = 0; x < TS; x++) { if (r() < holes) put(x, y, [0, 0, 0], 0); else put(x, y, shade(dots && r() < .12 ? rgb(dots) : c, .78 + r() * .45)); }
+});
+leafTile("spruceLeaves", "#2f5e3a", .1);
+leafTile("jungleLeaves", "#2e9a2a", .08, "#5fc83a");
+leafTile("acaciaLeaves", "#7a9a32", .16);
+leafTile("cherryLeaves", "#f0a6c8", .14, "#ffd6e8");
+leafTile("swampLeaves", "#4e6a2a", .12);
+const grassTop = (name, base, hi) => paintTile(name, noisy(base, .3, ({ put, r, shade, rgb }) => { for (let i = 0; i < 14; i++) put(r() * 16 | 0, r() * 16 | 0, shade(rgb(hi), 1 + r() * .15)); }));
+const grassSide = (name, top, dirt = "#8a5a36", depth = 3) => paintTile(name, ({ put, r, shade, rgb }) => {
+  const d = rgb(dirt), g = rgb(top);
+  for (let y = 0; y < TS; y++) for (let x = 0; x < TS; x++) put(x, y, shade(d, 1 + (r() - .5) * .28));
+  for (let x = 0; x < TS; x++) { const h = depth + (r() * 3 | 0); for (let y = 0; y < h; y++) put(x, y, shade(g, 1 + (r() - .5) * .3)); }
+});
+grassTop("dryGrass", "#b0a84a", "#cfc466"); grassSide("dryGrassSide", "#b0a84a");
+grassTop("swampGrass", "#5a7a34", "#6e8e3e"); grassSide("swampGrassSide", "#5a7a34");
+grassTop("jungleGrass", "#3fb82e", "#62d44a"); grassSide("jungleGrassSide", "#3fb82e");
+paintTile("mycelium", noisy("#7a6a7e", .22, ({ put, r, rgb }) => { for (let i = 0; i < 18; i++) put(r() * 16 | 0, r() * 16 | 0, rgb(r() < .5 ? "#a898b0" : "#5e5064")); }));
+grassSide("myceliumSide", "#7a6a7e", "#8a5a36", 2);
+paintTile("moss", noisy("#5e8e2e", .25, ({ put, r, rgb }) => { for (let i = 0; i < 16; i++) put(r() * 16 | 0, r() * 16 | 0, rgb("#7aac3e")); }));
+paintTile("mud", noisy("#3e3530", .2, ({ put, r, rgb }) => { for (let i = 0; i < 10; i++) put(r() * 16 | 0, r() * 16 | 0, rgb("#55493f")); }));
+paintTile("redSand", noisy("#c4682a", .14, ({ put, r, rgb }) => { for (let i = 0; i < 12; i++) put(r() * 16 | 0, r() * 16 | 0, rgb("#a8521e")); }));
+const TERRA = { terraOrange: "#b0642e", terraRed: "#8e3a2c", terraYellow: "#c08a30", terraWhite: "#cfb6a6", terraBrown: "#5e3e2a" };
+for (const k in TERRA) paintTile(k, noisy(TERRA[k], .07));
+paintTile("packedIce", ({ put, r, shade, rgb }) => {
+  for (let y = 0; y < TS; y++) for (let x = 0; x < TS; x++) put(x, y, shade(rgb("#8ab8f0"), 1 + (r() - .5) * .08));
+  for (let k = 0; k < 3; k++) { let x = r() * 16 | 0, y = r() * 16 | 0; for (let i = 0; i < 7; i++) { put(x, y, rgb("#d6eaff")); x += 1; y += r() < .5 ? 1 : 0; } }
+});
+paintTile("capRed", ({ put, r, shade, rgb }) => { for (let y = 0; y < TS; y++) for (let x = 0; x < TS; x++) put(x, y, shade(rgb("#c42a24"), .9 + r() * .2)); for (let i = 0; i < 5; i++) { const x = 1 + r() * 12 | 0, y = 1 + r() * 12 | 0; for (let a = 0; a < 3; a++) for (let b = 0; b < 2 + (a === 1); b++) put(x + a, y + b, rgb("#f4eee0")); } });
+paintTile("capBrown", noisy("#94704e", .12));
+paintTile("stem", ({ put, r, shade, rgb }) => { for (let y = 0; y < TS; y++) for (let x = 0; x < TS; x++) put(x, y, shade(rgb("#e6dccb"), 1 + (r() - .5) * .08 + (x % 5 === 0 ? -.06 : 0))); });
+const shroomTile = (name, cap, spots) => paintTile(name, ({ put, r, rgb }) => {
+  for (let y = 0; y < TS; y++) for (let x = 0; x < TS; x++) put(x, y, [0, 0, 0], 0);
+  for (let y = 10; y < 16; y++) { put(7, y, rgb("#e8dccb")); put(8, y, rgb("#d6cab8")); }
+  for (let y = 5; y < 11; y++) for (let x = 3; x < 13; x++) if ((x - 7.5) ** 2 / 25 + (y - 10.5) ** 2 / 25 < 1 && y < 10) put(x, y, rgb(spots && r() < .18 ? spots : cap));
+});
+shroomTile("redShroom", "#d4302a", "#f6f0e0");
+shroomTile("brownShroom", "#9a7250");
+paintTile("deadBush", ({ put, r, rgb }) => {
+  for (let y = 0; y < TS; y++) for (let x = 0; x < TS; x++) put(x, y, [0, 0, 0], 0);
+  const br = (x, y, dx, n) => { for (let i = 0; i < n; i++) { put(Math.round(x), y, rgb("#8a6232")); x += dx; y--; } };
+  br(7, 15, 0, 5); br(7, 11, -.6, 6); br(8, 11, .7, 6); br(7, 9, .25, 6); br(6, 13, -1, 3);
+});
+paintTile("jungleLog", ({ put, r, shade, rgb }) => {
+  for (let x = 0; x < TS; x++) { const k = 1 + (r() - .5) * .25 + (x % 3 === 0 ? -.2 : 0); for (let y = 0; y < TS; y++) put(x, y, shade(rgb(r() < .05 ? "#4e7a2a" : "#7a5a30"), k + (r() - .5) * .12)); }
+});
+paintTile("vine", ({ put, r, shade, rgb }) => {
+  for (let y = 0; y < TS; y++) for (let x = 0; x < TS; x++) put(x, y, [0, 0, 0], 0);
+  for (let s = 0; s < 4; s++) { let x = 2 + s * 4 + (r() * 2 | 0); for (let y = 0; y < 10 + r() * 6; y++) { put(x, y, shade(rgb("#3a7a26"), .8 + r() * .4)); if (r() < .4) put(x + 1, y, shade(rgb("#4e9430"), .9)); if (r() < .25) x += r() < .5 ? -1 : 1; } }
+});
 // ten crack stages that grow outward as you mine
 const CRACKS = [];
 {
@@ -753,6 +805,29 @@ defBlock("path", "Dirt Path", ["path", "dirt", "dirt"], { hard: .6, drop: "dirt"
 defBlock("hay", "Hay Bale", ["hayTop", "hayTop", "haySide"], { hard: .5 });
 defBlock("fireshroom", "Fire Mushroom", "fireshroom", { kind: "plant", hard: 0, light: 7 });
 defBlock("bookshelf", "Bookshelf", ["planks", "planks", "bookshelf"], { hard: 1.5 });
+// ---- biome blocks (added at the end so old worlds still load) ----
+defBlock("spruceLeaves", "Spruce Needles", "spruceLeaves", { kind: "cutout", hard: .2, wave: 1 });
+defBlock("jungleLeaves", "Jungle Leaves", "jungleLeaves", { kind: "cutout", hard: .2, wave: 1 });
+defBlock("acaciaLeaves", "Savanna Leaves", "acaciaLeaves", { kind: "cutout", hard: .2, wave: 1 });
+defBlock("cherryLeaves", "Blossom Leaves", "cherryLeaves", { kind: "cutout", hard: .2, wave: 1 });
+defBlock("swampLeaves", "Bog Leaves", "swampLeaves", { kind: "cutout", hard: .2, wave: 1 });
+defBlock("jungleLog", "Jungle Log", ["logTop", "logTop", "jungleLog"], { hard: 2 });
+defBlock("dryGrass", "Dry Grass", ["dryGrass", "dirt", "dryGrassSide"], { hard: .6, drop: "dirt" });
+defBlock("swampGrass", "Bog Grass", ["swampGrass", "dirt", "swampGrassSide"], { hard: .6, drop: "dirt" });
+defBlock("jungleGrass", "Jungle Grass", ["jungleGrass", "dirt", "jungleGrassSide"], { hard: .6, drop: "dirt" });
+defBlock("mycelium", "Shroom Soil", ["mycelium", "dirt", "myceliumSide"], { hard: .6, drop: "dirt" });
+defBlock("moss", "Moss", "moss", { hard: .1 });
+defBlock("mud", "Mud", "mud", { hard: .5 });
+defBlock("redSand", "Red Sand", "redSand", { hard: .5 });
+for (const k in TERRA) defBlock(k, { terraOrange: "Orange", terraRed: "Red", terraYellow: "Yellow", terraWhite: "Pale", terraBrown: "Brown" }[k] + " Baked Clay", k, { hard: 1.25 });
+defBlock("packedIce", "Packed Ice", "packedIce", { hard: .5 });
+defBlock("capRed", "Red Mushroom Cap", "capRed", { hard: .2 });
+defBlock("capBrown", "Brown Mushroom Cap", "capBrown", { hard: .2 });
+defBlock("stem", "Mushroom Stem", "stem", { hard: .2 });
+defBlock("redShroom", "Red Mushroom", "redShroom", { kind: "plant", hard: 0 });
+defBlock("brownShroom", "Brown Mushroom", "brownShroom", { kind: "plant", hard: 0, light: 1 });
+defBlock("deadBush", "Dry Shrub", "deadBush", { kind: "plant", hard: 0, drop: "stick" });
+defBlock("vine", "Vines", "vine", { kind: "plant", hard: .2 });
 Object.assign(BLOCKS[B.water], { fluid: "water", flow: 0 });
 const KIND = new Uint8Array(256);     // 0 air, 1 solid, 2 cutout, 3 water, 4 plant, 5 glow, 6 lava, 7 portal
 for (const b of BLOCKS) if (b) KIND[b.id] = { solid: 1, cutout: 2, water: 3, plant: 4, glow: 5, lava: 6, portal: 7 }[b.kind];
@@ -763,18 +838,19 @@ for (const b of BLOCKS) if (b && b.fluid) { FLUID[b.id] = b.fluid === "water" ? 
 const isOpaque = id => KIND[id] === 1 || KIND[id] === 5;
 const isSolid = id => KIND[id] === 1 || KIND[id] === 2 || KIND[id] === 5;   // things you bump into
 const isFluid = id => KIND[id] === 3 || KIND[id] === 6;
+const isGrassy = id => id === B.grass || id === B.dryGrass || id === B.swampGrass || id === B.jungleGrass;
 const dropOf = id => { const b = BLOCKS[id]; return b.drop ? B[b.drop] : id; };
 
 /* ---------- which tool each block likes ---------- */
 const TOOLKIND = {
-  pick: ["stone", "cobble", "brick", "sandstone", "oreDark", "oreSun", "crystal", "mossy", "ice", "lamp", "oreIron", "oreDiamond", "obsidian", "furnace", "enchanter", "cinder", "glowcluster", "oreEmber", "emberBrick"],
-  axe: ["log", "planks", "paleLog", "bench", "box", "cactus", "bookshelf"],
-  shovel: ["grass", "dirt", "sand", "gravel", "snow", "snowGrass", "clay", "ashsand", "farmland", "path"],
+  pick: ["stone", "cobble", "brick", "sandstone", "oreDark", "oreSun", "crystal", "mossy", "ice", "lamp", "oreIron", "oreDiamond", "obsidian", "furnace", "enchanter", "cinder", "glowcluster", "oreEmber", "emberBrick", "packedIce", ...Object.keys(TERRA)],
+  axe: ["log", "planks", "paleLog", "bench", "box", "cactus", "bookshelf", "jungleLog", "capRed", "capBrown", "stem"],
+  shovel: ["grass", "dirt", "sand", "gravel", "snow", "snowGrass", "clay", "ashsand", "farmland", "path", "dryGrass", "swampGrass", "jungleGrass", "mycelium", "mud", "redSand", "moss"],
 };
 for (const t in TOOLKIND) for (const k of TOOLKIND[t]) BLOCKS[B[k]].tkind = t;
 // pickaxe tiers: 1 wood, 2 stone, 3 iron (and sunstone), 4 diamond.
 // rock and its ores drop nothing unless your pickaxe is good enough
-for (const k of ["stone", "cobble", "brick", "sandstone", "oreDark", "mossy", "furnace", "enchanter", "cinder", "oreEmber", "emberBrick"]) BLOCKS[B[k]].needTier = 1;
+for (const k of ["stone", "cobble", "brick", "sandstone", "oreDark", "mossy", "furnace", "enchanter", "cinder", "oreEmber", "emberBrick", ...Object.keys(TERRA)]) BLOCKS[B[k]].needTier = 1;
 for (const k of ["oreIron"]) BLOCKS[B[k]].needTier = 2;
 for (const k of ["oreSun", "crystal", "oreDiamond"]) BLOCKS[B[k]].needTier = 3;
 BLOCKS[B.obsidian].needTier = 4;   // only a diamond pickaxe can dig obsidian
@@ -901,21 +977,51 @@ let dim = 0;   // 0 = the normal world, 1 = the Emberlands
 function setSeed(s) { SEED = s >>> 0; N = makeNoise(SEED); N2 = makeNoise(SEED ^ 0x9e3779b9); }
 function hash3(x, y, z) { let h = Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(z, 2147483647) + SEED; h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967296; }
 function fbm2(x, z, oct) { let a = 0, f = 1, amp = 1, tot = 0; for (let i = 0; i < oct; i++) { a += N.n2(x * f, z * f) * amp; tot += amp; f *= 2; amp *= .5; } return a / tot; }
+const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const BIOME_NAMES = { ocean: "Ocean", frozenOcean: "Frozen Ocean", beach: "Beach", snowyBeach: "Snowy Beach", plains: "Meadow", forest: "Forest", darkForest: "Dark Forest", paleForest: "Pale Forest", cherry: "Blossom Grove", taiga: "Pine Forest", snowyTaiga: "Snowy Pines", snowy: "Snowfields", iceSpikes: "Ice Spires", jungle: "Jungle", savanna: "Savanna", swamp: "Bog", desert: "Desert", badlands: "Red Mesa", mushroom: "Mushroom Shore", peaks: "Mountain Peaks" };
 function terrainAt(wx, wz) {
-  const cont = fbm2(wx / 300, wz / 300, 3);
+  const cont = fbm2(wx / 340, wz / 340, 3);
   const hills = fbm2(wx / 80 + 100, wz / 80, 4);
   const m = Math.max(0, N2.n2(wx / 200 - 50, wz / 200 + 20) + .1);
-  let h = SEA + 3 + cont * 12 + hills * 6 + m * m * 45;
+  const temp = N2.n2(wx / 600 + 300, wz / 600 - 200) * 1.15 + N.n2(wx / 70, wz / 70) * .04;
+  const hum = N.n2(wx / 480 - 700, wz / 480 + 300) * 1.15 + N2.n2(wx / 60 + 5, wz / 60) * .04;
+  const weird = N2.n2(wx / 280 + 77, wz / 280 - 912) * 1.2;
+  let h = SEA + 4 + cont * 14 + hills * 6 + m * m * 48;
+  h -= smooth(-.16, -.42, cont) * 16;                                  // deep oceans
+  // bogs: flat soggy land right at sea level
+  const sw = smooth(.16, .32, hum) * smooth(-.3, -.12, temp) * (1 - smooth(.2, .34, temp)) * smooth(-.22, -.08, cont) * (1 - smooth(.15, .35, m));
+  h = lerp(h, SEA + .7 + hills * 2.5, sw * .92);
+  // red mesas: big stepped cliffs
+  const bad = smooth(.34, .46, temp) * smooth(-.16, -.28, hum);
+  if (bad > 0 && h > SEA + 1) { const t = h + bad * (6 + Math.max(0, N.n2(wx / 45 + 9, wz / 45)) * 30); h = lerp(h, Math.floor(t / 5) * 5, bad); }
   h = clamp(Math.floor(h), 4, H - 12);
-  const temp = N2.n2(wx / 520 + 300, wz / 520 - 200) - (h - SEA) * .012;
-  const forest = N.n2(wx / 160 + 900, wz / 160 - 400);
-  let biome = "plains";
-  if (temp > .42 && h < SEA + 14) biome = "desert";
-  else if (temp < -.5 || h > SEA + 34) biome = "snowy";
-  else if (forest > .15) biome = "forest";
+  const t = temp - Math.max(0, h - SEA - 20) * .012;   // high up is colder
+  let biome;
+  if (h < SEA - 2) biome = t < -.42 ? "frozenOcean" : "ocean";
+  else if (h <= SEA + 1 && sw < .5) biome = t < -.42 ? "snowyBeach" : bad > .5 ? "badlands" : "beach";
+  else if (h > SEA + 42) biome = "peaks";
+  else if (weird > .55 && h < SEA + 14 && cont < -.04 && cont > -.3 && t > -.3) biome = "mushroom";
+  else if (sw > .5) biome = "swamp";
+  else if (t < -.42) biome = hum > .08 ? "snowyTaiga" : weird < -.35 ? "iceSpikes" : "snowy";
+  else if (t < -.1) biome = weird > .32 && h > SEA + 8 ? "cherry" : hum > -.06 ? "taiga" : "plains";
+  else if (t < .2) biome = hum > .22 ? (weird > .15 ? "darkForest" : "forest") : hum > -.08 ? (weird < -.25 ? "paleForest" : "forest") : weird > .38 ? "cherry" : "plains";
+  else if (t < .34) biome = hum > .24 ? "jungle" : hum < -.06 ? "savanna" : "plains";
+  else biome = hum > .26 ? "jungle" : bad > .5 ? "badlands" : "desert";
   return { h, biome };
 }
 const cidx = (x, y, z) => (y * CS + z) * CS + x;
+const TERRA_BANDS = ["terraOrange", "terraOrange", "terraYellow", "terraBrown", "terraOrange", "terraWhite", "terraRed", "terraOrange", "terraRed", "terraYellow", "terraOrange", "terraBrown", "terraWhite", "terraOrange"];
+const COLD = { snowy: 1, snowyTaiga: 1, iceSpikes: 1, snowyBeach: 1, frozenOcean: 1, peaks: 1 };
+function surfaceFor(biome) {
+  switch (biome) {
+    case "jungle": return B.jungleGrass;
+    case "savanna": return B.dryGrass;
+    case "swamp": return B.swampGrass;
+    case "mushroom": return B.mycelium;
+    case "snowy": case "snowyTaiga": case "iceSpikes": return B.snowGrass;
+    default: return B.grass;
+  }
+}
 function generateChunk(cx, cz) {
   const d = new Uint8Array(CS * CS * H);
   const heights = new Int16Array(CS * CS), biomes = [];
@@ -923,18 +1029,20 @@ function generateChunk(cx, cz) {
     const wx = cx * CS + x, wz = cz * CS + z;
     const { h, biome } = terrainAt(wx, wz);
     heights[z * CS + x] = h; biomes[z * CS + x] = biome;
-    const beach = h <= SEA + 1 && biome !== "snowy";
+    const sandy = biome === "beach" || biome === "desert" || (biome === "ocean" && h > SEA - 6);
+    const high = h > SEA + 32 && biome !== "badlands";
+    const bandOff = (N.n2(wx / 60, wz / 60) * 3) | 0;
     for (let y = 0; y <= h; y++) {
       let id = B.stone;
       const depth = h - y;
       if (y === 0) id = B.deepstone;
       else if (y < 3 && hash3(wx, y, wz) < .5) id = B.deepstone;
-      else if (biome === "desert") id = depth < 4 ? B.sand : depth < 8 ? B.sandstone : B.stone;
-      else if (beach) id = depth < 3 ? B.sand : B.stone;
-      else if (h > SEA + 38 && biome === "snowy") id = depth === 0 ? B.snow : B.stone;
-      else if (h > SEA + 30) id = depth === 0 && biome !== "snowy" ? B.stone : (depth === 0 ? B.snowGrass : B.stone);
-      else if (depth === 0) id = biome === "snowy" ? B.snowGrass : (h < SEA ? (hash3(wx, 7, wz) < .5 ? B.gravel : B.clay) : B.grass);
-      else if (depth < 4) id = h < SEA ? B.dirt : B.dirt;
+      else if (biome === "badlands") id = depth < 2 && h <= SEA + 14 ? B.redSand : y > SEA - 6 ? B[TERRA_BANDS[((y + bandOff) % TERRA_BANDS.length + TERRA_BANDS.length) % TERRA_BANDS.length]] : B.stone;
+      else if (sandy) id = depth < 4 ? B.sand : depth < 8 && biome === "desert" ? B.sandstone : B.stone;
+      else if (biome === "snowyBeach") id = depth < 3 ? (depth === 0 ? B.snow : B.sand) : B.stone;
+      else if (high) id = depth === 0 ? (h > SEA + 44 || COLD[biome] ? B.snow : (hash3(wx, 3, wz) < .5 ? B.stone : B.grass)) : depth < 2 && h <= SEA + 40 && !COLD[biome] ? B.dirt : B.stone;
+      else if (depth === 0) id = h < SEA ? (biome === "swamp" ? B.mud : hash3(wx, 7, wz) < .5 ? B.gravel : hash3(wx, 8, wz) < .5 ? B.clay : B.sand) : surfaceFor(biome);
+      else if (depth < 4) id = biome === "swamp" && depth < 2 && hash3(wx, y, wz) < .4 ? B.mud : B.dirt;
       if (id === B.stone && y > 0) {   // ores
         const o = hash3(wx, y, wz);
         if (o < .012 && y < 70) id = B.oreDark;
@@ -946,64 +1054,143 @@ function generateChunk(cx, cz) {
       }
       d[cidx(x, y, z)] = id;
     }
-    // caves: tunnels where two noise fields are both near zero, plus a few big caverns.
-    // the very bottom of the deepest caves is full of lava
-    for (let y = 2; y < h; y++) {
-      if (y >= h - 3 && h <= SEA + 2) continue;   // don't break through near the sea
-      const a = N.n3(wx / 32, y / 22, wz / 32), b2 = N2.n3(wx / 32 + 40, y / 22, wz / 32 - 40);
-      const tunnel = Math.abs(a) < .075 && Math.abs(b2) < .075;
-      const cavern = y < 26 && N.n3(wx / 50 + 70, y / 18, wz / 50) > .62;
-      if (tunnel || cavern) d[cidx(x, y, z)] = y <= 8 ? B.lava : 0;
+    // bog puddles
+    if (biome === "swamp" && h >= SEA && N.n2(wx / 9 + 33, wz / 9) > .22) d[cidx(x, h, z)] = B.water;
+    // ---- caves ----
+    // long winding tunnels (where two noise fields are both near zero), a finer second network,
+    // huge open caverns, canyons that cut down from the surface, and underground lakes.
+    const wet = biome === "ocean" || biome === "frozenOcean" || biome === "beach" || biome === "snowyBeach" || biome === "swamp" || h <= SEA + 2;
+    const rv = Math.abs(N2.n2(wx / 150 + 500, wz / 150 - 300)), rvOn = smooth(.18, .34, N.n2(wx / 420 + 20, wz / 420 + 60));
+    const ravK = rvOn > 0 && !wet && h < SEA + 40 ? 1 - rv / (.026 * rvOn) : -1;
+    const ravFloor = ravK > 0 ? 11 + (1 - ravK) * (1 - ravK) * 40 + hash3(wx, 9, wz) * 2 : 999;
+    for (let y = 1; y < h + 1; y++) {
+      const cur = d[cidx(x, y, z)];
+      if (cur === B.deepstone || cur === B.water) continue;
+      let carve = y >= ravFloor;
+      if (!carve) {
+        if (y > h - 4 && wet) continue;   // never break into the sea
+        if (y >= h) continue;
+        const wid = .07 + .035 * (N.n3(wx / 90, y / 40, wz / 90) + 1) * .5;
+        const a = N.n3(wx / 40, y / 24, wz / 40), b2 = N2.n3(wx / 40 + 40, y / 24, wz / 40 - 40);
+        carve = a * a + b2 * b2 < wid * wid;
+        if (!carve && y < h - 8) { const a2 = N.n3(wx / 22 + 200, y / 13, wz / 22), b3 = N2.n3(wx / 22 - 200, y / 13, wz / 22 + 90); carve = Math.abs(a2) < .055 && Math.abs(b3) < .055; }
+        if (!carve && y < 42 && y < h - 7) carve = N.n3(wx / 56 + 70, y / 22, wz / 56) + (y < 22 ? .07 : 0) > .5;
+      }
+      if (carve) d[cidx(x, y, z)] = y <= 8 ? B.lava : (y <= 13 && N2.n3(wx / 70, 3, wz / 70) > .35) ? B.water : 0;
     }
-    for (let y = h + 1; y < SEA; y++) d[cidx(x, y, z)] = (y === SEA - 1 && biome === "snowy") ? B.ice : B.water;
+    // dress the caves: mossy glades, mushrooms, glowing crystals on the ceiling
+    for (let y = 9; y < h - 3; y++) {
+      const i = cidx(x, y, z);
+      if (d[i] !== 0) continue;
+      const below = d[cidx(x, y - 1, z)], above = d[cidx(x, y + 1, z)], r = hash3(wx, y + 500, wz);
+      const lush = N2.n3(wx / 64 + 11, y / 30, wz / 64) > .42;
+      if (below === B.stone || below === B.dirt || below === B.gravel) {
+        if (lush) { d[cidx(x, y - 1, z)] = B.moss; if (r < .3) d[i] = B.tallgrass; else if (r < .34) d[i] = B.flowerYellow; }
+        else if (r < .025) d[i] = r < .012 ? B.redShroom : B.brownShroom;
+      } else if ((above === B.stone || above === B.moss) && d[i] === 0) {
+        if (lush) { d[cidx(x, y + 1, z)] = B.moss; if (r < .2 && d[cidx(x, y - 1, z)] === 0) d[i] = B.vine; }
+        else if (r < .006 && y < 40) d[cidx(x, y + 1, z)] = B.crystal;
+      }
+    }
+    for (let y = h + 1; y < SEA; y++) d[cidx(x, y, z)] = (y === SEA - 1 && COLD[biome]) ? B.ice : B.water;
     // little plants
     const top = d[cidx(x, h, z)];
-    if (h + 1 < H && h >= SEA) {
-      const r = hash3(wx, 999, wz);
-      if (top === B.grass) {
-        if (r < .07) d[cidx(x, h + 1, z)] = B.tallgrass;
-        else if (r < .08) d[cidx(x, h + 1, z)] = B.flowerRed;
-        else if (r < .09) d[cidx(x, h + 1, z)] = B.flowerYellow;
-      } else if (top === B.sand && biome === "desert" && r < .006) {
-        const ch = 1 + (hash3(wx, 5, wz) * 3 | 0);
-        for (let k = 1; k <= ch && h + k < H; k++) d[cidx(x, h + k, z)] = B.cactus;
+    if (h + 1 < H && h >= SEA && d[cidx(x, h + 1, z)] === 0) {
+      const r = hash3(wx, 999, wz), put = id => d[cidx(x, h + 1, z)] = id;
+      if (isGrassy(top) || top === B.snowGrass || top === B.mycelium) {
+        const grassR = { plains: .13, forest: .07, darkForest: .03, paleForest: .06, cherry: .08, taiga: .05, jungle: .22, savanna: .2, swamp: .06, snowyTaiga: .02, snowy: .01 }[biome] || .06;
+        const flowerR = { plains: .025, cherry: .045, forest: .01, savanna: .004 }[biome] || 0;
+        const shroomR = { darkForest: .015, swamp: .012, taiga: .006, forest: .003, mushroom: .04 }[biome] || 0;
+        if (top === B.snowGrass) { if (r < grassR) put(B.tallgrass); }
+        else if (r < shroomR) put(r < shroomR / 2 ? B.redShroom : B.brownShroom);
+        else if (top !== B.mycelium && r < shroomR + grassR) put(B.tallgrass);
+        else if (r < shroomR + grassR + flowerR) put(hash3(wx, 4, wz) < .5 ? B.flowerRed : B.flowerYellow);
+        else if (biome === "jungle" && r < .3) { put(B.jungleLeaves); if (r < .26 && h + 2 < H) d[cidx(x, h + 2, z)] = B.jungleLeaves; }
+      } else if (top === B.sand && biome === "desert") {
+        if (r < .006) { const ch = 1 + (hash3(wx, 5, wz) * 3 | 0); for (let k = 1; k <= ch && h + k < H; k++) d[cidx(x, h + k, z)] = B.cactus; }
+        else if (r < .016) put(B.deadBush);
+      } else if (biome === "badlands" && (top === B.redSand || KIND[top] === 1)) {
+        if (r < .02) put(B.deadBush);
+        else if (r < .023 && top === B.redSand) { for (let k = 1; k <= 2 && h + k < H; k++) d[cidx(x, h + k, z)] = B.cactus; }
       }
     }
   }
-  // trees (looked up from neighbouring columns too so they cross chunk edges cleanly)
-  for (let tz = -3; tz < CS + 3; tz++) for (let tx = -3; tx < CS + 3; tx++) {
+  // trees and other big plants (looked up from neighbouring columns too so they cross chunk edges cleanly)
+  const set = (x, y, z, id, force) => {
+    const lx = x - cx * CS, lz = z - cz * CS;
+    if (lx < 0 || lz < 0 || lx >= CS || lz >= CS || y < 0 || y >= H) return;
+    const i = cidx(lx, y, lz);
+    if (force || d[i] === 0 || KIND[d[i]] === 4) d[i] = id;
+  };
+  const vineDown = (x, y, z, n) => { for (let k = 0; k < n; k++) { const lx = x - cx * CS, lz = z - cz * CS; if (lx < 0 || lz < 0 || lx >= CS || lz >= CS || y - k < 1) return; if (d[cidx(lx, y - k, lz)] !== 0) return; d[cidx(lx, y - k, lz)] = B.vine; } };
+  const blob = (wx, y0, wz, rad, leaf, skipCorners = true, salt = 0) => {
+    for (let dz = -rad; dz <= rad; dz++) for (let dx = -rad; dx <= rad; dx++) {
+      if (skipCorners && Math.abs(dx) === rad && Math.abs(dz) === rad && hash3(wx + dx, y0 + salt, wz + dz) < .7) continue;
+      if (dx * dx + dz * dz > rad * rad + rad) continue;
+      set(wx + dx, y0, wz + dz, leaf);
+    }
+  };
+  for (let tz = -4; tz < CS + 4; tz++) for (let tx = -4; tx < CS + 4; tx++) {
     const wx = cx * CS + tx, wz = cz * CS + tz;
     const r = hash3(wx, 1234, wz);
-    if (r > .05) continue;
-    const { h, biome } = (tx >= 0 && tz >= 0 && tx < CS && tz < CS) ? { h: heights[tz * CS + tx], biome: biomes[tz * CS + tx] } : terrainAt(wx, wz);
-    const chance = biome === "forest" ? .05 : biome === "plains" ? .006 : biome === "snowy" ? .018 : 0;
-    if (r > chance || h < SEA || h > SEA + 30) continue;
-    if (tx >= 0 && tz >= 0 && tx < CS && tz < CS) { const top = d[cidx(tx, h, tz)]; if (top !== B.grass && top !== B.snowGrass) continue; }
-    const pale = biome === "forest" && hash3(wx, 77, wz) < .3;
-    const spruce = biome === "snowy";
-    const th = 4 + (hash3(wx, 55, wz) * 3 | 0) + (spruce ? 2 : 0);
-    const logId = pale ? B.paleLog : B.log, leafId = pale ? B.paleLeaves : B.leaves;
-    const set = (x, y, z, id, force) => {
-      const lx = x - cx * CS, lz = z - cz * CS;
-      if (lx < 0 || lz < 0 || lx >= CS || lz >= CS || y < 0 || y >= H) return;
-      const i = cidx(lx, y, lz);
-      if (force || d[i] === 0 || KIND[d[i]] === 4) d[i] = id;
-    };
-    if (spruce) {
-      for (let y = 2; y <= th + 1; y++) {
-        const rad = y > th - 1 ? 0 : Math.max(0, Math.round((th - y) / 2.3)) % 3 + (y % 2 === 0 ? 0 : 1) - 0;
-        for (let dz = -rad; dz <= rad; dz++) for (let dx = -rad; dx <= rad; dx++) if (Math.abs(dx) + Math.abs(dz) <= rad + .5) set(wx + dx, h + y, wz + dz, leafId);
-      }
-    } else {
-      for (let y = th - 2; y <= th + 1; y++) {
-        const rad = y >= th ? 1 : 2;
-        for (let dz = -rad; dz <= rad; dz++) for (let dx = -rad; dx <= rad; dx++) {
-          if (rad === 2 && Math.abs(dx) === 2 && Math.abs(dz) === 2 && hash3(wx + dx, y, wz + dz) < .6) continue;
-          if (y === th + 1 && Math.abs(dx) + Math.abs(dz) > 1) continue;
-          set(wx + dx, h + y, wz + dz, leafId);
-        }
+    if (r > .1) continue;
+    const inside = tx >= 0 && tz >= 0 && tx < CS && tz < CS;
+    const { h, biome } = inside ? { h: heights[tz * CS + tx], biome: biomes[tz * CS + tx] } : terrainAt(wx, wz);
+    const chance = { forest: .045, darkForest: .1, paleForest: .045, plains: .005, taiga: .04, snowyTaiga: .035, snowy: .005, jungle: .085, savanna: .01, swamp: .022, cherry: .03, mushroom: .012, iceSpikes: .014 }[biome] || 0;
+    if (r > chance || h < SEA || h > SEA + 34) continue;
+    if (inside) { const top = d[cidx(tx, h, tz)]; if (!(isGrassy(top) || top === B.snowGrass || top === B.mycelium || top === B.snow) || d[cidx(tx, h + 1, tz)] !== 0 && KIND[d[cidx(tx, h + 1, tz)]] !== 4) continue; }
+    const hr = hash3(wx, 55, wz), hr2 = hash3(wx, 56, wz);
+    if (biome === "iceSpikes") {   // tall spires of packed ice
+      const ht = 6 + (hr * 14 | 0);
+      for (let y = 0; y <= ht; y++) { set(wx, h + y, wz, B.packedIce, true); if (y < ht * .35) for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) set(wx + dx, h + y, wz + dz, B.packedIce); }
+      continue;
+    }
+    if (biome === "mushroom" || (biome === "darkForest" && hr2 < .12)) {   // giant mushrooms
+      const ht = 4 + (hr * 3 | 0), red = hr2 < .5 || biome === "darkForest" && hr2 < .06;
+      if (red) { blob(wx, h + ht + 1, wz, 1, B.capRed, false); for (let y = h + ht - 2; y <= h + ht; y++) for (let dz = -2; dz <= 2; dz++) for (let dx = -2; dx <= 2; dx++) if ((Math.abs(dx) === 2) !== (Math.abs(dz) === 2) || (Math.abs(dx) === 2 && Math.abs(dz) < 2) || (Math.abs(dz) === 2 && Math.abs(dx) < 2)) set(wx + dx, y, wz + dz, B.capRed); }
+      else blob(wx, h + ht + 1, wz, 3, B.capBrown, true, 3);
+      for (let y = 1; y <= ht; y++) set(wx, h + y, wz, B.stem, true);
+      continue;
+    }
+    if (biome === "taiga" || biome === "snowyTaiga" || biome === "snowy") {   // pointy pines
+      const th = 6 + (hr * 4 | 0);
+      for (let y = 2; y <= th + 1; y++) { const rad = y > th - 1 ? 0 : (th - y) % 3 === 0 ? 1 : Math.min(2, 1 + ((th - y) / 3 | 0) % 2 + ((th - y) > 5 ? 1 : 0)); blob(wx, h + y, wz, rad, B.spruceLeaves, rad > 1, y); }
+      set(wx, h + th + 2, wz, B.spruceLeaves);
+      for (let y = 1; y <= th; y++) set(wx, h + y, wz, B.log, true);
+      continue;
+    }
+    if (biome === "jungle") {   // tall jungle trees dripping with vines
+      const th = 9 + (hr * 7 | 0);
+      blob(wx, h + th - 1, wz, 3, B.jungleLeaves, true, 1); blob(wx, h + th, wz, 3, B.jungleLeaves, true, 2); blob(wx, h + th + 1, wz, 2, B.jungleLeaves, true, 3); blob(wx, h + th + 2, wz, 1, B.jungleLeaves);
+      const sy = h + 4 + (hr2 * (th - 7) | 0), sd = [[1, 0], [-1, 0], [0, 1], [0, -1]][hr2 * 4 | 0];
+      blob(wx + sd[0] * 2, sy, wz + sd[1] * 2, 1, B.jungleLeaves, false); set(wx + sd[0], sy, wz + sd[1], B.jungleLog, true);
+      for (let k = 0; k < 12; k++) { const a = k / 12 * Math.PI * 2, vx = wx + Math.round(Math.cos(a) * 4), vz = wz + Math.round(Math.sin(a) * 4); if (hash3(vx, h + k, vz) < .55) vineDown(vx, h + th, vz, 2 + (hash3(vx, 3, vz) * 6 | 0)); }
+      for (let y = 1; y <= th; y++) set(wx, h + y, wz, B.jungleLog, true);
+      continue;
+    }
+    if (biome === "savanna") {   // bent trunk and a flat umbrella top
+      const th = 4 + (hr * 2 | 0), [ddx, ddz] = [[1, 0], [-1, 0], [0, 1], [0, -1]][hr2 * 4 | 0];
+      let x = wx, z = wz, y = h;
+      for (let k = 1; k <= th; k++) { y++; if (k > 2) { x += ddx; z += ddz; } set(x, y, z, B.log, true); }
+      blob(x, y + 1, z, 3, B.acaciaLeaves, true, 1); blob(x, y + 2, z, 1, B.acaciaLeaves, false);
+      continue;
+    }
+    // round-topped trees: oak, pale birch-like, blossom and bog trees
+    const kind = biome === "cherry" ? "cherry" : biome === "swamp" ? "swamp" : biome === "paleForest" || (biome === "forest" && hr2 < .2) ? "pale" : "oak";
+    const th = (kind === "cherry" ? 4 : 4 + (hr * 3 | 0)) + (kind === "pale" ? 1 : 0);
+    const logId = kind === "pale" || kind === "cherry" ? B.paleLog : B.log;
+    const leafId = { cherry: B.cherryLeaves, swamp: B.swampLeaves, pale: B.paleLeaves, oak: B.leaves }[kind];
+    const wide = kind === "cherry" || kind === "swamp" ? 3 : 2;
+    for (let y = th - 2; y <= th + 1; y++) {
+      const rad = y >= th ? (kind === "cherry" ? 2 : 1) : wide;
+      for (let dz = -rad; dz <= rad; dz++) for (let dx = -rad; dx <= rad; dx++) {
+        if (Math.abs(dx) === rad && Math.abs(dz) === rad && hash3(wx + dx, y, wz + dz) < .6) continue;
+        if (rad === 3 && dx * dx + dz * dz > 11) continue;
+        if (y === th + 1 && Math.abs(dx) + Math.abs(dz) > (kind === "cherry" ? 2 : 1)) continue;
+        set(wx + dx, h + y, wz + dz, leafId);
       }
     }
+    if (kind === "swamp") for (let k = 0; k < 10; k++) { const a = k / 10 * Math.PI * 2, vx = wx + Math.round(Math.cos(a) * 3.4), vz = wz + Math.round(Math.sin(a) * 3.4); if (hash3(vx, 7, vz) < .6) vineDown(vx, h + th - 3, vz, 1 + (hash3(vx, 8, vz) * 4 | 0)); }
     for (let y = 1; y <= th; y++) set(wx, h + y, wz, logId, true);
   }
   stampVillages(d, cx, cz);
@@ -1019,7 +1206,7 @@ function villageAt(rx, rz) {   // the village (or null) for one 160x160 region o
   if (hash3(rx, 4242, rz) < .55) {
     const vx = rx * VREG + 40 + Math.floor(hash3(rx, 11, rz) * (VREG - 80)), vz = rz * VREG + 40 + Math.floor(hash3(rx, 12, rz) * (VREG - 80));
     const c = terrainAt(vx, vz);
-    if (c.h > SEA + 1 && c.h < SEA + 18 && (c.biome === "plains" || c.biome === "desert" || c.biome === "forest")) {
+    if (c.h > SEA + 1 && c.h < SEA + 18 && ["plains", "desert", "forest", "savanna", "taiga", "snowy", "cherry", "paleForest"].includes(c.biome)) {
       const desert = c.biome === "desert", parts = [{ t: "well", x: vx - 2, z: vz - 2, w: 4, d: 4, y: c.h }];
       const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]], paths = [];
       let n = 0;
@@ -1068,7 +1255,7 @@ function stampVillages(d, cx, cz) {
       if (x < ox || z < oz || x >= ox + CS || z >= oz + CS) continue;
       let y = H - 2; while (y > 1 && (get(x, y, z) === 0 || KIND[get(x, y, z)] === 4 || KIND[get(x, y, z)] === 2 || get(x, y, z) === B.log)) y--;
       const g = get(x, y, z);
-      if (g === B.grass || g === B.dirt || g === B.sand || g === B.snowGrass || g === B.gravel) { set(x, y, z, v.desert ? B.sandstone : B.path); for (let k = 1; k < 4; k++) if (KIND[get(x, y + k, z)] === 4) set(x, y + k, z, 0); }
+      if (isGrassy(g) || g === B.dirt || g === B.sand || g === B.snowGrass || g === B.gravel || g === B.redSand) { set(x, y, z, v.desert ? B.sandstone : B.path); for (let k = 1; k < 4; k++) if (KIND[get(x, y + k, z)] === 4) set(x, y + k, z, 0); }
     }
     for (const b of v.parts) {
       if (!inChunk(b.x, b.z, b.w, b.d)) continue;
@@ -1735,12 +1922,13 @@ const sfx = {
   grains(n, span, vol, freq, pos, q = 1.5) { for (let i = 0; i < n; i++) this.noise(.025 + Math.random() * .04, vol * (.5 + Math.random() * .5), freq * (.7 + Math.random() * .6), "bandpass", pos, { delay: Math.random() * span, q }); },
   mat(id) {
     const k = BLOCKS[id] ? BLOCKS[id].key : "";
-    if (/glass|ice|portal/.test(k)) return "glass";
-    if (/stone|cobble|ore|brick|deep|crystal|mossy|sandstone|obsidian|furnace|enchant|cinder|glowcluster|lamp/.test(k)) return "stone";
-    if (/log|plank|bench|box|bookshelf/.test(k)) return "wood";
+    if (/glass|ice|Ice|portal/.test(k)) return "glass";
+    if (/stone|cobble|ore|brick|deep|crystal|mossy|sandstone|obsidian|furnace|enchant|cinder|glowcluster|lamp|terra/.test(k)) return "stone";
+    if (/log|Log|plank|bench|box|bookshelf|cap|stem/.test(k)) return "wood";
     if (/sand|gravel|ashsand/.test(k)) return "sand";
     if (/snow/.test(k)) return "snow";
-    if (/leaves|grass|flower|wheat|shroom|hay|cactus/.test(k) && !/snowGrass/.test(k)) return k === "grass" ? "grass" : "leaf";
+    if (/^(grass|dryGrass|swampGrass|jungleGrass|mycelium|moss)$/.test(k)) return "grass";
+    if (/eaves|grass|flower|vine|deadBush|wheat|shroom|hay|cactus/.test(k) && !/snowGrass/.test(k)) return k === "grass" ? "grass" : "leaf";
     if (/cloth/.test(k)) return "cloth";
     return "dirt";
   },
@@ -2042,6 +2230,97 @@ function addXP(n) {
 }
 function dropXP(x, y, z, n) { for (let i = 0; i < Math.min(8, n); i++) orbs.push({ x: x + Math.random() - .5, y: y + Math.random() * .5, z: z + Math.random() - .5, vx: Math.random() * 2 - 1, vy: 3 + Math.random() * 2, vz: Math.random() * 2 - 1, v: Math.ceil(n / Math.min(8, n)), t: 0 }); }
 const orbs = [];
+/* ---------- dropped items: little spinning blocks that bob on the ground, float in water and hop into your bag ---------- */
+const drops = [], dropGeos = {};
+function dropGeo(id) {
+  if (dropGeos[id]) return dropGeos[id];
+  const def = BLOCKS[id];
+  let g;
+  const setUV = (uv, f, t) => { for (let v = 0; v < 4; v++) { const u0 = [0, 1, 0, 1][v], v0 = [1, 1, 0, 0][v]; const [u, vv] = tileUV(t, u0, v0); uv.setXY(f * 4 + v, u, vv); } };
+  if (def.isItem) g = extrude(def.pix);
+  else if (def.kind === "plant") { g = new T.PlaneGeometry(1, 1); setUV(g.attributes.uv, 0, def.tiles[2]); }
+  else { g = new T.BoxGeometry(1, 1, 1); const sides = [2, 2, 0, 1, 2, 2]; for (let f = 0; f < 6; f++) setUV(g.attributes.uv, f, def.tiles[sides[f]]); }
+  return dropGeos[id] = g;
+}
+function spawnDrop(x, y, z, id, n = 1, d, e, vel, delay = .5) {
+  if (!id || n <= 0 || !BLOCKS[id]) return;
+  // join a matching pile that is already lying right here
+  for (const o of drops) if (o.id === id && !o.d && !d && !o.e && !e && Math.abs(o.x - x) < .6 && Math.abs(o.y - y) < .6 && Math.abs(o.z - z) < .6 && o.n + n <= maxStack(id)) { o.n += n; o.t = Math.min(o.t, 1); syncDropCopies(o); return; }
+  const def = BLOCKS[id], item = def.isItem, plant = def.kind === "plant";
+  const mat = item ? new T.MeshLambertMaterial({ vertexColors: true }) : new T.MeshLambertMaterial({ map: atlas, alphaTest: .5, side: plant ? T.DoubleSide : T.FrontSide });
+  if (e) mat.emissive.setRGB(.25, .08, .35);
+  const g = new T.Group(), m = new T.Mesh(dropGeo(id), mat);
+  m.scale.setScalar(item || plant ? .42 : .26); g.add(m); scene.add(g);
+  const v = vel || [(Math.random() - .5) * 2.4, 3 + Math.random() * 1.5, (Math.random() - .5) * 2.4];
+  const o = { id, n, d, e, x, y, z, vx: v[0], vy: v[1], vz: v[2], t: 0, wait: delay, spin: Math.random() * 6, g, m, mat, lightT: 0, big: !(item || plant) };
+  drops.push(o); syncDropCopies(o);
+  if (drops.length > 300) removeDrop(0);
+}
+function syncDropCopies(o) {   // a pile of several shows two or three copies
+  const want = o.n >= 16 ? 3 : o.n > 1 ? 2 : 1;
+  while (o.g.children.length < want) { const c = o.m.clone(); const k = o.g.children.length; c.position.set(k * .09, k * .07, k * -.08); o.g.add(c); }
+  while (o.g.children.length > want) o.g.remove(o.g.children[o.g.children.length - 1]);
+}
+function removeDrop(i) { const o = drops[i]; scene.remove(o.g); o.mat.dispose(); drops.splice(i, 1); }
+function dropAt(x, y, z, id, n, d, e) { if (survival()) spawnDrop(x + .5, y + .4, z + .5, id, n, d, e); }
+function throwHeld(all) {   // Q drops what you hold in front of you
+  const st = slots[selSlot]; if (!st || state !== "play") return;
+  const n = all ? st.n : 1;
+  const dir = new T.Vector3(); camera.getWorldDirection(dir);
+  spawnDrop(P.pos.x + dir.x * .4, P.pos.y + EYE - .35, P.pos.z + dir.z * .4, st.id, n, st.d, st.e, [dir.x * 5.5, dir.y * 5 + 2, dir.z * 5.5], 1.6);
+  st.n -= n; if (st.n <= 0) slots[selSlot] = null;
+  sfx.whoosh(); handSwing = 1; renderHotbar(); saveSoon();
+}
+function updateDrops(dt) {
+  dt = Math.min(dt, .05);
+  for (let i = drops.length - 1; i >= 0; i--) {
+    const o = drops[i]; o.t += dt; o.wait -= dt;
+    const bx = Math.floor(o.x), by = Math.floor(o.y), bz = Math.floor(o.z);
+    const here = getBlock(bx, by, bz), kind = KIND[here];
+    if (kind === 6) { puff(o.x, o.y + .2, o.z, "smoke", 5); sfx.hiss(bx, by, bz); removeDrop(i); continue; }   // lava burns it up
+    const inWater = isFluid(here) && kind !== 6;
+    if (inWater) {
+      // float up to the top of the water and bob there, drifting with the current
+      const above = isFluid(getBlock(bx, by + 1, bz));
+      const surf = by + (above ? 2 : .85);
+      o.vy += ((surf - o.y) * 6 - o.vy * 2.5) * dt;
+      o.vx *= 1 - dt * 1.5; o.vz *= 1 - dt * 1.5;
+      const f = flowPush(bx, by, bz); if (f) { o.vx += f[0] * dt * 4; o.vz += f[1] * dt * 4; }
+    } else o.vy -= 20 * dt;
+    o.vy = Math.max(o.vy, -30);
+    // move one axis at a time so it rests on top of blocks and slides off walls
+    const solid = (x, y, z) => isSolid(getBlock(Math.floor(x), Math.floor(y), Math.floor(z)));
+    let nx = o.x + o.vx * dt; if (solid(nx, o.y + .1, o.z)) { o.vx *= -.3; nx = o.x; } o.x = nx;
+    let nz = o.z + o.vz * dt; if (solid(o.x, o.y + .1, nz)) { o.vz *= -.3; nz = o.z; } o.z = nz;
+    let ny = o.y + o.vy * dt;
+    if (o.vy < 0 && solid(o.x, ny, o.z)) { ny = Math.floor(ny) + 1; o.vy = 0; const f = 1 - Math.min(1, dt * 10); o.vx *= f; o.vz *= f; }
+    else if (o.vy > 0 && solid(o.x, ny + .25, o.z)) { o.vy = 0; ny = o.y; }
+    if (solid(o.x, ny + .05, o.z)) ny = Math.floor(ny + .05) + 1;   // stuck inside a block: pop out on top
+    o.y = ny;
+    if (o.y < -20 || o.t > 300) { removeDrop(i); continue; }
+    // fly into your bag when you walk close
+    const dx = P.pos.x - o.x, dy = P.pos.y + .8 - o.y, dz = P.pos.z - o.z, dist = Math.hypot(dx, dy, dz);
+    if (o.wait <= 0 && state !== "dead") {
+      if (dist < .9) {
+        const left = addToBag(o.id, o.n, o.d, o.e);
+        if (left < o.n) { sfx.pop([o.x, o.y, o.z]); renderHotbar(); if (state === "inv") renderInv(); saveSoon(); }
+        if (!left) { removeDrop(i); continue; }
+        o.n = left; o.wait = 1; syncDropCopies(o);
+      } else if (dist < 2.2) { const k = 10 * dt / dist; o.x += dx * k; o.y += dy * k; o.z += dz * k; }
+    }
+    // piles of the same thing lying together join up
+    if ((o.t * 4 | 0) !== ((o.t - dt) * 4 | 0)) for (let j = 0; j < i; j++) {
+      const p = drops[j];
+      if (p.id === o.id && !p.d && !o.d && !p.e && !o.e && p.n + o.n <= maxStack(o.id) && Math.abs(p.x - o.x) < .7 && Math.abs(p.y - o.y) < .7 && Math.abs(p.z - o.z) < .7) { p.n += o.n; syncDropCopies(p); removeDrop(i); break; }
+    }
+    if (!drops[i] || drops[i] !== o) continue;
+    o.spin += dt * 1.6;
+    const bob = (inWater ? Math.sin(o.t * 2.4) * .05 : Math.sin(o.t * 2.6) * .06 + .08) + (o.big ? .13 : .2);
+    o.g.position.set(o.x, o.y + bob, o.z); o.g.rotation.y = o.spin;
+    o.lightT -= dt;
+    if (o.lightT <= 0) { o.lightT = .3; const L = dim === 1 ? .7 : clamp(.16 + lightLevel(bx, Math.floor(o.y + .3), bz) / 15 * .84, .16, 1); o.mat.color.setScalar(L * 1.1); }
+  }
+}
 
 /* ---------- picking blocks with a ray ---------- */
 function raycast(maxD, fluids) {
@@ -2092,12 +2371,12 @@ function breakBlock(h, info) {
     if (!info || info.drop) {
       let dr = dropOf(id);
       if (id === B.gravel && Math.random() < .12) dr = B.flint;
-      if (dr) giveItem(dr, id === B.glowcluster ? 2 + (Math.random() * 3 | 0) : id === B.wheat ? 1 : 1);
-      if (id === B.wheat) giveItem(B.seeds, 1 + (Math.random() * 3 | 0));
-      if (id === B.tallgrass && Math.random() < .14) giveItem(B.seeds, 1);
+      if (dr) dropAt(h.x, h.y, h.z, dr, id === B.glowcluster ? 2 + (Math.random() * 3 | 0) : 1);
+      if (id === B.wheat) dropAt(h.x, h.y, h.z, B.seeds, 1 + (Math.random() * 3 | 0));
+      if (id === B.tallgrass && Math.random() < .14) dropAt(h.x, h.y, h.z, B.seeds, 1);
       if (BLOCKS[id].xp) dropXP(h.x + .5, h.y + .5, h.z + .5, BLOCKS[id].xp + (Math.random() * 2 | 0));
     }
-    if (id === B.leaves || id === B.paleLeaves) { if (Math.random() < .12) giveItem(B.stick, 1); if (Math.random() < .06) giveItem(B.apple, 1); }
+    if (KIND[id] === 2 && BLOCKS[id].wave) { if (Math.random() < .12) dropAt(h.x, h.y, h.z, B.stick, 1); if (Math.random() < .06) dropAt(h.x, h.y, h.z, B.apple, 1); }
     exhaust(.005);
     if (BLOCKS[id].hard > 0) wearTool(BLOCKS[slots[selSlot]?.id]?.tool?.type === "sword" ? 2 : 1);
   }
@@ -2174,7 +2453,7 @@ function useAction() {
   if (st && st.id === B.boneDust && target && target.id === B.wheatYoung) {
     setBlock(target.x, target.y, target.z, B.wheat); netEdit(target.x, target.y, target.z, B.wheat); puff(target.x + .5, target.y + .5, target.z + .5, "sparkle", 10); sfx.pop(); useUp(); handSwing = 1; return;
   }
-  if (def && def.tool && def.tool.type === "shovel" && target && target.n[1] === 1 && (target.id === B.grass || target.id === B.dirt) && !getBlock(target.x, target.y + 1, target.z)) {
+  if (def && def.tool && def.tool.type === "shovel" && target && target.n[1] === 1 && (isGrassy(target.id) || target.id === B.dirt) && !getBlock(target.x, target.y + 1, target.z)) {
     const nid = sneak ? B.path : B.farmland;
     setBlock(target.x, target.y, target.z, nid); netEdit(target.x, target.y, target.z, nid); sfx.place(B.dirt, [target.x + .5, target.y + 1, target.z + .5]); handSwing = 1; wearTool(1);
     if (!sneak) toast("Farmland! Plant Seeds on it (from tall grass).");
@@ -2499,7 +2778,7 @@ function updateCritters(dt) {
     const a = Math.random() * 6.28, r = 18 + Math.random() * 30;
     const x = Math.floor(P.pos.x + Math.cos(a) * r), z = Math.floor(P.pos.z + Math.sin(a) * r);
     const c = getChunk(Math.floor(x / CS), Math.floor(z / CS));
-    if (c && c.meshed) { const t = topAt(x, z), id = getBlock(x, t, z); if ((id === B.grass || id === B.snowGrass) && t > SEA && curDay > .3) spawnCritter(x + .5, t + 1.01, z + .5); }
+    if (c && c.meshed) { const t = topAt(x, z), id = getBlock(x, t, z); if ((isGrassy(id) || id === B.snowGrass) && t > SEA && curDay > .3) spawnCritter(x + .5, t + 1.01, z + .5); }
   }
   const now = performance.now() / 1000;
   for (let i = critters.length - 1; i >= 0; i--) {
@@ -2603,7 +2882,7 @@ function killMob(c) {
       skitter: [[B.silk, r(3)]],
       wisp: [[B.emberQuartz, 1 + r(2)], [B.glowDust, r(2)]],
     }[c.charred ? "shambler" : c.kind] || [];
-    for (const [id, n] of drops) if (n > 0) giveItem(id, n);
+    for (const [id, n] of drops) if (n > 0) spawnDrop(c.pos.x, c.pos.y + .5, c.pos.z, id, n);
     dropXP(c.pos.x, c.pos.y + .5, c.pos.z, c.passive ? 1 + r(3) : 5);
   }
   if (c.home) {}   // villagers can't be hurt, so this never happens
@@ -3230,7 +3509,7 @@ function updateFurnaces(dt) {
 }
 function spillFurnace(x, y, z) {
   const k = posKey(x, y, z), f = furnaces[k];
-  if (f) { for (const s of f.s) if (s) addStack(s); renderHotbar(); }
+  if (f) for (const s of f.s) if (s) spawnDrop(x + .5, y + .5, z + .5, s.id, s.n, s.d, s.e);
   delete furnaces[k];
 }
 // ---- enchanting ----
@@ -3447,6 +3726,7 @@ function clearWorld() {
   while (critters.length) removeCritter(critters.length - 1);
   for (const s of shots) scene.remove(s.m); shots.length = 0;
   orbs.length = 0; parts.length = 0; fluidQ.clear();
+  while (drops.length) removeDrop(drops.length - 1);
   for (const v of villageCache.values()) if (v) v.spawned = false;
   for (const a of avatars.values()) scene.remove(a.g); avatars.clear();
 }
@@ -3714,7 +3994,7 @@ function netTick(dt) {
 }
 function spillBox(x, y, z) {
   const k = posKey(x, y, z), arr = boxes[k];
-  if (arr) { let lost = 0; for (const s of arr) if (s) lost += addStack(s); if (lost) toast("Your bag was full, some things got lost"); renderHotbar(); }
+  if (arr) for (const s of arr) if (s) spawnDrop(x + .5, y + .5, z + .5, s.id, s.n, s.d, s.e);
   delete boxes[k]; netSend({ t: "box", k, s: null });
 }
 
@@ -3801,6 +4081,7 @@ document.addEventListener("keydown", e => {
   if (e.repeat) return;
   keys[e.code] = true;
   if (/^Digit[1-9]$/.test(e.code)) selectSlot(+e.code.slice(5) - 1);
+  if (e.code === "KeyQ") throwHeld(e.ctrlKey || e.metaKey);
   if (e.code === "Space") {
     const now = performance.now();
     if (mode === "creative" && now - lastSpace < 300) { P.flying = !P.flying; P.vel.y = 0; toast(P.flying ? "Flying" : "Walking"); lastSpace = 0; }
@@ -4008,7 +4289,7 @@ function frame(now) {
     if (state === "play") {
       P.hurtT = Math.max(0, P.hurtT - dt); atkCool -= dt;
       updatePlayer(dt);
-      if (state === "play") { updateInteract(dt); updateCritters(dt); updateFluids(dt); worldTicks(dt); sfx.ambient(dt); }
+      if (state === "play") { updateInteract(dt); updateCritters(dt); updateFluids(dt); updateDrops(dt); worldTicks(dt); sfx.ambient(dt); }
     }
     if (state === "play" || state === "inv") updateFurnaces(dt);
     if (mode === "survival") drawStats();
@@ -4028,7 +4309,7 @@ function frame(now) {
     // what you hold is lit by the light where you stand
     const hl = state === "title" ? 1 : clamp(.18 + lightLevel(Math.floor(P.pos.x), Math.floor(P.pos.y + EYE), Math.floor(P.pos.z)) / 15 * .82, .18, 1);
     hand.material.color.setScalar(hl * 1.15); handItemMat.color.setScalar(hl * 1.1); armMesh.material.color.set("#e8b890").multiplyScalar(hl); armSleeve.material.color.set("#3a7ad8").multiplyScalar(hl);
-    if (showDebug) $("debug").textContent = `Blockhaven  ${fps} fps\nx ${P.pos.x.toFixed(1)}  y ${P.pos.y.toFixed(1)}  z ${P.pos.z.toFixed(1)}\nbiome ${terrainAt(Math.floor(P.pos.x), Math.floor(P.pos.z)).biome}  chunks ${chunks.size}\nseed ${SEED}  mode ${mode}  ${dim ? "Emberlands" : "home world"}\nlight ${lightLevel(Math.floor(P.pos.x), Math.floor(P.pos.y + 1), Math.floor(P.pos.z))}  creatures ${critters.length}  water/lava moving ${fluidQ.size}`;
+    if (showDebug) $("debug").textContent = `Blockhaven  ${fps} fps\nx ${P.pos.x.toFixed(1)}  y ${P.pos.y.toFixed(1)}  z ${P.pos.z.toFixed(1)}\nbiome ${dim ? "Emberlands" : BIOME_NAMES[terrainAt(Math.floor(P.pos.x), Math.floor(P.pos.z)).biome]}  chunks ${chunks.size}\nseed ${SEED}  mode ${mode}  ${dim ? "Emberlands" : "home world"}\nlight ${lightLevel(Math.floor(P.pos.x), Math.floor(P.pos.y + 1), Math.floor(P.pos.z))}  creatures ${critters.length}  water/lava moving ${fluidQ.size}`;
   }
   renderer.render(scene, camera);
   requestAnimationFrame(frame);
@@ -4064,7 +4345,7 @@ migrateOld();
 showTitle();
 requestAnimationFrame(frame);
 // testing hook (harmless)
-window.__bh = { step(dt, n) { for (let i = 0; i < n; i++) { updateFluids(dt); updateFurnaces(dt); updateCritters(dt); updateBits(dt); worldTicks(dt); } chunkWork(50); }, updatePlayer, updateSky, swingAtMob, damageMob, killMob, get shots() { return shots; }, mobAtCrosshair, updateInteract, get state() { return state; }, get dim() { return dim; }, travel, lightPortal, buildPortalAt, fluidQ, spawnCritter, get furnaces() { return furnaces; }, get armor() { return armor; }, enchOffers, doEnchant, get enchSlots() { return enchSlots; }, TRADES, villagesNear, lightLevel, P, getBlock, setBlock, B, BLOCKS, chunks, get target() { return target; }, critters, raycast, get slots() { return slots; }, get craft() { return craft; }, get cursor() { return cursor; }, openInv, closeInv, giveItem, set dayTime(v) { dayTime = v; }, get dayTime() { return dayTime; }, get curDay() { return curDay; }, topAt, get mode() { return mode; }, RECIPES, instaCraft, matchGrid, renderInv, createWorld, playWorld, deleteWorld, get worlds() { return worlds; }, net, pad, avatars, addAvatar, handleNet, breakInfo, selectSlot, quitToTitle, showWorlds, get bookOpen() { return bookOpen; } };
+window.__bh = { drops, spawnDrop, terrainAt, step(dt, n) { for (let i = 0; i < n; i++) { updateDrops(dt); updateFluids(dt); updateFurnaces(dt); updateCritters(dt); updateBits(dt); worldTicks(dt); } chunkWork(50); }, updatePlayer, updateSky, swingAtMob, damageMob, killMob, get shots() { return shots; }, mobAtCrosshair, updateInteract, get state() { return state; }, get dim() { return dim; }, travel, lightPortal, buildPortalAt, fluidQ, spawnCritter, get furnaces() { return furnaces; }, get armor() { return armor; }, enchOffers, doEnchant, get enchSlots() { return enchSlots; }, TRADES, villagesNear, lightLevel, P, getBlock, setBlock, B, BLOCKS, chunks, get target() { return target; }, critters, raycast, get slots() { return slots; }, get craft() { return craft; }, get cursor() { return cursor; }, openInv, closeInv, giveItem, set dayTime(v) { dayTime = v; }, get dayTime() { return dayTime; }, get curDay() { return curDay; }, topAt, get mode() { return mode; }, RECIPES, instaCraft, matchGrid, renderInv, createWorld, playWorld, deleteWorld, get worlds() { return worlds; }, net, pad, avatars, addAvatar, handleNet, breakInfo, selectSlot, quitToTitle, showWorlds, get bookOpen() { return bookOpen; } };
 </script>
 </body>
 </html>
