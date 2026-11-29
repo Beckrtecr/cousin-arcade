@@ -231,6 +231,8 @@
   .locMark b.down { top: auto; bottom: -9px; border-top: 6px solid #fff; }
   #coords { position: absolute; left: 10px; top: calc(10px + env(safe-area-inset-top, 0px)); font: bold 13px/1.4 monospace; padding: 3px 8px; border-radius: 4px; background: rgba(0,0,0,.35); text-shadow: 1px 1px 0 #000; white-space: pre; }
   #coords[hidden] { display: none; }
+  label.f select { flex: 1; max-width: 220px; padding: 7px; font: inherit; font-weight: bold; border: 3px solid #111; background: #262833; color: #fff; border-radius: 4px; }
+  label.f[hidden] { display: none; }
 </style>
 </head>
 <body>
@@ -297,6 +299,9 @@
     <label class="f">World name <input type="text" id="nameWIn" maxlength="24"></label>
     <label class="f">World seed <input type="text" id="seedIn" placeholder="leave blank for random"></label>
     <label class="f">Mode <span class="seg" id="modeSeg"><button data-m="survival" class="on">Survival</button><button data-m="creative">Creative</button></span></label>
+    <label class="f">World type <select id="wtIn"></select></label>
+    <label class="f" id="wbRow" hidden>Biome <select id="wbIn"></select></label>
+    <div class="small" id="wtHelp">Hills, oceans, caves and every biome.</div>
     <div class="small" id="modeHelp">Survival: punch trees, craft tools, build a home and watch your hearts!</div>
     <div class="row2"><button class="mbtn" data-back id="newBack">Back</button><button class="mbtn go" id="newGo">Create</button></div>
   </div>
@@ -861,6 +866,10 @@ paintTile("mossyBricks", ({ put, r, shade, rgb }) => {
   }
 });
 
+paintTile("ironBlock", ({ put, r, shade, rgb }) => {
+  const c = rgb("#d8d8dc");
+  for (let y = 0; y < TS; y++) for (let x = 0; x < TS; x++) { const edge = x === 0 || y === 0, dark = x === 15 || y === 15, rivet = (x === 2 || x === 13) && (y === 2 || y === 13); put(x, y, shade(c, rivet ? .7 : edge ? 1.12 : dark ? .72 : (y === 7 || y === 8 ? .9 : 1) + (r() - .5) * .06)); }
+});
 const atlas = new T.CanvasTexture(atlasCanvas);
 atlas.magFilter = T.NearestFilter; atlas.minFilter = T.NearestFilter; atlas.generateMipmaps = false;
 atlas.colorSpace = T.SRGBColorSpace;
@@ -997,6 +1006,7 @@ for (const ax of ["x", "z"]) for (const part of ["head", "foot"]) {
 }
 defHi("stoneBricks", "Stone Bricks", "stoneBricks", { hard: 1.5 });
 defHi("mossyBricks", "Mossy Stone Bricks", "mossyBricks", { hard: 1.5 });
+defHi("ironBlock", "Block of Iron", "ironBlock", { hard: 5 });
 Object.assign(BLOCKS[B.water], { fluid: "water", flow: 0 });
 const KIND = new Uint8Array(256);     // 0 air, 1 solid, 2 cutout, 3 water, 4 plant, 5 glow, 6 lava, 7 portal
 for (const b of BLOCKS) if (b) KIND[b.id] = { solid: 1, cutout: 2, water: 3, plant: 4, glow: 5, lava: 6, portal: 7, shape: 8, shapeSolid: 9 }[b.kind];
@@ -1160,7 +1170,7 @@ function hash3(x, y, z) { let h = Math.imul(x, 374761393) + Math.imul(y, 6682652
 function fbm2(x, z, oct) { let a = 0, f = 1, amp = 1, tot = 0; for (let i = 0; i < oct; i++) { a += N.n2(x * f, z * f) * amp; tot += amp; f *= 2; amp *= .5; } return a / tot; }
 const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 const BIOME_NAMES = { ocean: "Ocean", frozenOcean: "Frozen Ocean", beach: "Beach", snowyBeach: "Snowy Beach", plains: "Meadow", forest: "Forest", darkForest: "Dark Forest", paleForest: "Pale Forest", cherry: "Blossom Grove", taiga: "Pine Forest", snowyTaiga: "Snowy Pines", snowy: "Snowfields", iceSpikes: "Ice Spires", jungle: "Jungle", savanna: "Savanna", swamp: "Bog", desert: "Desert", badlands: "Red Mesa", mushroom: "Mushroom Shore", peaks: "Mountain Peaks" };
-function terrainAt(wx, wz) {
+function terrainBase(wx, wz) {
   const cont = fbm2(wx / 340, wz / 340, 3);
   const hills = fbm2(wx / 80 + 100, wz / 80, 4);
   const m = Math.max(0, N2.n2(wx / 200 - 50, wz / 200 + 20) + .1);
@@ -1168,7 +1178,8 @@ function terrainAt(wx, wz) {
   const hum = N.n2(wx / 480 - 700, wz / 480 + 300) * 1.15 + N2.n2(wx / 60 + 5, wz / 60) * .04;
   const weird = N2.n2(wx / 280 + 77, wz / 280 - 912) * 1.2;
   let h = SEA + 4 + cont * 14 + hills * 6 + m * m * 48;
-  h -= smooth(-.16, -.42, cont) * 16;                                  // deep oceans
+  h -= smooth(-.16, -.42, cont) * 16;
+  h = shapeWorld(h, wx, wz, hills, m);                                  // deep oceans
   // bogs: flat soggy land right at sea level
   const sw = smooth(.16, .32, hum) * smooth(-.3, -.12, temp) * (1 - smooth(.2, .34, temp)) * smooth(-.22, -.08, cont) * (1 - smooth(.15, .35, m));
   h = lerp(h, SEA + .7 + hills * 2.5, sw * .92);
@@ -1190,6 +1201,35 @@ function terrainAt(wx, wz) {
   else biome = hum > .26 ? "jungle" : bad > .5 ? "badlands" : "desert";
   return { h, biome };
 }
+/* ---------- world types: normal, flat, islands, big mountains, or one biome everywhere ---------- */
+let worldType = "normal", wtBiome = "plains";
+const WORLD_TYPES = { normal: "Normal", flat: "Flat", islands: "Islands", mountains: "Big Mountains", single: "One Biome" };
+const SINGLE_BIOMES = ["plains", "forest", "darkForest", "paleForest", "cherry", "taiga", "snowyTaiga", "snowy", "iceSpikes", "jungle", "savanna", "swamp", "desert", "badlands", "mushroom"];
+function shapeWorld(h, wx, wz, hills, m) {
+  if (worldType === "islands") {
+    const isl = fbm2(wx / 150 + 33, wz / 150 - 71, 3) + N2.n2(wx / 40, wz / 40) * .08;
+    const k = smooth(.04, .3, isl);
+    return lerp(SEA - 14 + hills * 4, Math.max(h, SEA + 2 + hills * 5) + 1, k);
+  }
+  if (worldType === "mountains") return SEA + (h - SEA) * 1.7 + m * m * 34 + Math.max(0, hills) * 10;
+  return h;
+}
+function terrainAt(wx, wz) {
+  if (worldType === "flat") return { h: SEA + 4, biome: "plains" };
+  const t = terrainBase(wx, wz);
+  if (worldType === "single") {
+    const h = wtBiome === "swamp" ? Math.min(Math.max(t.h, SEA + 1), SEA + 3) : Math.max(t.h, SEA + 2);
+    return { h: Math.min(h, H - 12), biome: wtBiome };
+  }
+  return t;
+}
+function generateFlat(cx, cz) {
+  const d = new Uint8Array(CS * CS * H);
+  for (let z = 0; z < CS; z++) for (let x = 0; x < CS; x++) for (let y = 0; y <= SEA + 4; y++)
+    d[cidx(x, y, z)] = y === 0 ? B.deepstone : y < SEA ? B.stone : y < SEA + 4 ? B.dirt : B.grass;
+  stampVillages(d, cx, cz);
+  return d;
+}
 const cidx = (x, y, z) => (y * CS + z) * CS + x;
 const TERRA_BANDS = ["terraOrange", "terraOrange", "terraYellow", "terraBrown", "terraOrange", "terraWhite", "terraRed", "terraOrange", "terraRed", "terraYellow", "terraOrange", "terraBrown", "terraWhite", "terraOrange"];
 const COLD = { snowy: 1, snowyTaiga: 1, iceSpikes: 1, snowyBeach: 1, frozenOcean: 1, peaks: 1 };
@@ -1204,6 +1244,7 @@ function surfaceFor(biome) {
   }
 }
 function generateChunk(cx, cz) {
+  if (worldType === "flat") return generateFlat(cx, cz);
   const d = new Uint8Array(CS * CS * H);
   const heights = new Int16Array(CS * CS), biomes = [];
   for (let z = 0; z < CS; z++) for (let x = 0; x < CS; x++) {
@@ -1389,11 +1430,13 @@ function villageAt(rx, rz) {   // the village (or null) for one 160x160 region o
     const c = terrainAt(vx, vz);
     if (c.h > SEA + 1 && c.h < SEA + 18 && ["plains", "desert", "forest", "savanna", "taiga", "snowy", "cherry", "paleForest"].includes(c.biome)) {
       const desert = c.biome === "desert", parts = [{ t: "well", x: vx - 2, z: vz - 2, w: 4, d: 4, y: c.h }];
+      let smithyDone = false;
       const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]], paths = [];
       let n = 0;
       dirs.forEach(([dx, dz], di) => {
         const len = 14 + Math.floor(hash3(rx + di, 21, rz) * 10);
         paths.push({ x: vx, z: vz, dx, dz, len });
+        for (let s = 5; s < len; s += 7) { const sd = ((s / 7) | 0) % 2 ? 2 : -2, lx = vx + dx * s + (dz ? sd : 0), lz = vz + dz * s + (dx ? sd : 0); parts.unshift({ t: "lampost", x: lx, z: lz, w: 1, d: 1, y: terrainAt(lx, lz).h }); }
         for (let s = 0; s < 2; s++) {
           const along = 7 + s * 9 + Math.floor(hash3(rx + di, 30 + s, rz) * 3), side = (hash3(rx + di, 40 + s, rz) < .5 ? -1 : 1);
           const big = hash3(rx + di, 50 + s, rz) < .35, farm = !big && hash3(rx + di, 60 + s, rz) < .3;
@@ -1404,16 +1447,35 @@ function villageAt(rx, rz) {   // the village (or null) for one 160x160 region o
           if (Math.abs(t.h - c.h) > 6 || t.h <= SEA) continue;
           // door faces the path
           const door = dx !== 0 ? (side > 0 ? "n" : "s") : (side > 0 ? "w" : "e");
-          parts.push({ t: farm ? "farm" : "house", x: bx, z: bz, w, d: dd, y: t.h, big, door, desert });
+          const kind = farm ? "farm" : big && !smithyDone ? "smithy" : "house";
+          if (kind === "smithy") smithyDone = true;
+          const part = { t: kind, x: bx, z: bz, w, d: dd, y: t.h, big, door, desert };
+          if (kind === "smithy") { const bk = vLayout(part).back; part.chest = [bk[bk.length - 1][0], t.h + 1, bk[bk.length - 1][1]]; }
+          parts.push(part);
           n++;
         }
       });
       parts.push({ t: "lampost", x: vx + 3, z: vz + 3, w: 1, d: 1, y: terrainAt(vx + 3, vz + 3).h });
+      {   // a lookout tower at the end of one road
+        const p = paths[hash3(rx, 77, rz) * 4 | 0], tx = p.x + p.dx * (p.len + 5), tz = p.z + p.dz * (p.len + 5), tt = terrainAt(tx, tz);
+        if (Math.abs(tt.h - c.h) <= 6 && tt.h > SEA) parts.push({ t: "tower", x: tx - 2, z: tz - 2, w: 5, d: 5, y: tt.h, door: p.dx > 0 ? "w" : p.dx < 0 ? "e" : p.dz > 0 ? "n" : "s", desert });
+      }
       if (n >= 3) v = { x: vx, z: vz, y: c.h, parts, paths, desert, id: k };
     }
   }
   villageCache.set(k, v);
   return v;
+}
+// where things go inside a village building, worked out from which side its door is on
+function vLayout(b) {
+  const x0 = b.x + 1, x1 = b.x + b.w - 2, z0 = b.z + 1, z1 = b.z + b.d - 2, mx = b.x + (b.w >> 1), mz = b.z + (b.d >> 1);
+  const row = (z) => { const o = []; for (let x = x0; x <= x1; x++) o.push([x, z]); return o; }, col = (x) => { const o = []; for (let z = z0; z <= z1; z++) o.push([x, z]); return o; };
+  switch (b.door) {
+    case "n": return { door: [[mx, 1, b.z], [mx, 2, b.z]], out: [mx, b.z - 1], outTorch: "s", ins: [mx, z0], back: row(z1), front: row(z0), axis: "x", backSide: "s" };
+    case "s": return { door: [[mx, 1, b.z + b.d - 1], [mx, 2, b.z + b.d - 1]], out: [mx, b.z + b.d], outTorch: "n", ins: [mx, z1], back: row(z0), front: row(z1), axis: "x", backSide: "n" };
+    case "w": return { door: [[b.x, 1, mz], [b.x, 2, mz]], out: [b.x - 1, mz], outTorch: "e", ins: [x0, mz], back: col(x1), front: col(x0), axis: "z", backSide: "e" };
+    default: return { door: [[b.x + b.w - 1, 1, mz], [b.x + b.w - 1, 2, mz]], out: [b.x + b.w, mz], outTorch: "w", ins: [x1, mz], back: col(x0), front: col(x1), axis: "z", backSide: "w" };
+  }
 }
 function villagesNear(x0, z0, x1, z1) {
   const out = [];
@@ -1442,8 +1504,8 @@ function stampVillages(d, cx, cz) {
       if (!inChunk(b.x, b.z, b.w, b.d)) continue;
       const y0 = b.y, wall = b.desert ? B.sandstone : B.planks, corner = b.desert ? B.sandstone : B.log;
       // flatten: clear above, fill below with cobble down to the ground
-      for (let z = b.z - 1; z <= b.z + b.d; z++) for (let x = b.x - 1; x <= b.x + b.w; x++) {
-        for (let y = y0 + 1; y < Math.min(H, y0 + 10); y++) if (get(x, y, z) > 0) set(x, y, z, 0);
+      if (b.t !== "lampost") for (let z = b.z - 1; z <= b.z + b.d; z++) for (let x = b.x - 1; x <= b.x + b.w; x++) {
+        for (let y = y0 + 1; y < Math.min(H, y0 + (b.t === "tower" ? 18 : 14)); y++) if (get(x, y, z) > 0) set(x, y, z, 0);
         const edge = x < b.x || z < b.z || x >= b.x + b.w || z >= b.z + b.d;
         if (edge) { if (get(x, y0, z) === 0 || isFluid(get(x, y0, z))) set(x, y0, z, b.desert ? B.sand : B.grass); continue; }
         for (let y = y0; y > 1 && (y === y0 || get(x, y, z) === 0 || isFluid(get(x, y, z)) || KIND[get(x, y, z)] === 4); y--) set(x, y, z, y === y0 && b.t === "farm" ? B.farmland : B.cobble);
@@ -1452,21 +1514,42 @@ function stampVillages(d, cx, cz) {
         for (let z = b.z; z < b.z + 4; z++) for (let x = b.x; x < b.x + 4; x++) {
           const inner = x > b.x && x < b.x + 3 && z > b.z && z < b.z + 3;
           if (inner) { set(x, y0, z, B.water); set(x, y0 - 1, z, B.water); set(x, y0 - 2, z, B.cobble); }
-          else { set(x, y0 + 1, z, B.cobble); if ((x === b.x || x === b.x + 3) && (z === b.z || z === b.z + 3)) { set(x, y0 + 2, z, B.log); set(x, y0 + 3, z, B.log); } }
-          set(x, y0 + 4, z, B.planks);
+          else { set(x, y0 + 1, z, B.stoneBricks); if ((x === b.x || x === b.x + 3) && (z === b.z || z === b.z + 3)) { set(x, y0 + 2, z, B.fence); set(x, y0 + 3, z, B.fence); } }
+          set(x, y0 + 4, z, (x + z) % 2 ? B.planks : B.stoneBricks);
+          if (!inner) set(x, y0, z, B.stoneBricks);
         }
-        set(b.x + 1, y0 + 4, b.z + 1, B.lamp);
+        set(b.x + 1, y0 + 4, b.z + 1, B.lamp); set(b.x + 2, y0 + 4, b.z + 2, B.lamp);
       } else if (b.t === "farm") {
         for (let z = b.z; z < b.z + b.d; z++) for (let x = b.x; x < b.x + b.w; x++) {
           const border = x === b.x || z === b.z || x === b.x + b.w - 1 || z === b.z + b.d - 1, mid = x === b.x + (b.w >> 1);
-          if (border) set(x, y0, z, B.log);
+          if (border) { set(x, y0, z, B.log); if (!mid) set(x, y0 + 1, z, B.fence); }
           else if (mid) set(x, y0, z, B.water);
           else { set(x, y0, z, B.farmland); set(x, y0 + 1, z, hash3(x, y0, z) < .55 ? B.wheat : B.wheatYoung); }
         }
+        set(b.x + (b.w >> 1), y0 + 1, b.z - 1, B.hay); set(b.x + (b.w >> 1) + 1, y0 + 1, b.z - 1, B.hay);
       } else if (b.t === "lampost") {
-        set(b.x, y0 + 1, b.z, B.log); set(b.x, y0 + 2, b.z, B.log); set(b.x, y0 + 3, b.z, B.log); set(b.x, y0 + 4, b.z, B.lamp);
-      } else {   // house
-        const hgt = 4;
+        if (get(b.x, y0, b.z) === 0 || isFluid(get(b.x, y0, b.z))) set(b.x, y0, b.z, B.cobble);
+        set(b.x, y0 + 1, b.z, B.fence); set(b.x, y0 + 2, b.z, B.fence); set(b.x, y0 + 3, b.z, B.fence); set(b.x, y0 + 4, b.z, B.lamp);
+      } else if (b.t === "tower") {   // a stone lookout with a ladder up to a fenced roof
+        const hgt = 9, L = vLayout(b);
+        for (let z = b.z; z < b.z + b.d; z++) for (let x = b.x; x < b.x + b.w; x++) {
+          const ex = x === b.x || x === b.x + b.w - 1, ez = z === b.z || z === b.z + b.d - 1;
+          set(x, y0, z, B.stoneBricks);
+          for (let y = y0 + 1; y <= y0 + hgt; y++) {
+            if (ex && ez) set(x, y, z, B.log);
+            else if (ex || ez) set(x, y, z, (y - y0) % 4 === 3 && ((x + z) % 2) ? B.glass : hash3(x, y, z) < .2 ? B.mossyBricks : B.stoneBricks);
+            else set(x, y, z, 0);
+          }
+          set(x, y0 + hgt + 1, z, B.planks);
+          if (ex || ez) { set(x, y0 + hgt + 2, z, B.fence); if (ex && ez) set(x, y0 + hgt + 3, z, B.torch); }
+        }
+        for (const [dx, dy, dz] of L.door) set(dx, dy + y0, dz, B["doorC_" + b.door]);
+        const [lx, lz] = L.back[1];
+        for (let y = y0 + 1; y <= y0 + hgt + 1; y++) set(lx, y, lz, B["ladder_" + L.backSide]);
+        set(L.out[0], y0 + 3, L.out[1], B["torch_" + L.outTorch]);
+      } else {   // houses and the smithy
+        const hgt = 4, L = vLayout(b), smithy = b.t === "smithy";
+        const wall = b.desert ? B.sandstone : smithy ? B.stoneBricks : B.planks, corner = b.desert ? B.sandstone : B.log;
         for (let z = b.z; z < b.z + b.d; z++) for (let x = b.x; x < b.x + b.w; x++) {
           const ex = x === b.x || x === b.x + b.w - 1, ez = z === b.z || z === b.z + b.d - 1;
           for (let y = y0 + 1; y <= y0 + hgt; y++) {
@@ -1474,20 +1557,35 @@ function stampVillages(d, cx, cz) {
             else if (ex || ez) {
               const midx = x === b.x + (b.w >> 1), midz = z === b.z + (b.d >> 1);
               const win = y === y0 + 2 && ((ex && (z - b.z) % 2 === 0 && !midz) || (ez && (x - b.x) % 2 === 0 && !midx));
-              const isDoor = y <= y0 + 2 && ((b.door === "n" && z === b.z && midx) || (b.door === "s" && z === b.z + b.d - 1 && midx) || (b.door === "w" && x === b.x && midz) || (b.door === "e" && x === b.x + b.w - 1 && midz));
-              set(x, y, z, isDoor ? 0 : win ? B.glass : (y === y0 + 1 && !b.desert ? B.cobble : wall));
+              set(x, y, z, win ? B.glass : (y === y0 + 1 && !b.desert ? B.cobble : wall));
             } else set(x, y, z, 0);
           }
-          set(x, y0, z, ex || ez ? B.cobble : b.desert ? B.sandstone : B.planks);
+          set(x, y0, z, ex || ez ? B.cobble : b.desert ? B.sandstone : smithy ? B.cobble : B.planks);
         }
         // a stepped roof
         for (let s = 0; s <= Math.min(b.w, b.d) >> 1; s++) for (let z = b.z - 1 + s; z <= b.z + b.d - s; z++) for (let x = b.x - 1 + s; x <= b.x + b.w - s; x++) {
           const top = s === Math.min(b.w, b.d) >> 1;
-          if (x === b.x - 1 + s || z === b.z - 1 + s || x === b.x + b.w - s || z === b.z + b.d - s || top) set(x, y0 + hgt + 1 + s, z, b.desert ? B.sandstone : (s % 2 ? B.planks : B.brick));
+          if (x === b.x - 1 + s || z === b.z - 1 + s || x === b.x + b.w - s || z === b.z + b.d - s || top) set(x, y0 + hgt + 1 + s, z, b.desert ? B.sandstone : smithy ? (s % 2 ? B.stoneBricks : B.cobble) : (s % 2 ? B.planks : B.brick));
         }
         set(b.x + (b.w >> 1), y0 + hgt, b.z + (b.d >> 1), B.lamp);
-        if (b.big) { set(b.x + 1, y0 + 1, b.z + 1, B.bench); set(b.x + b.w - 2, y0 + 1, b.z + 1, B.box); set(b.x + 1, y0 + 1, b.z + b.d - 2, B.bookshelf); set(b.x + b.w - 2, y0 + 1, b.z + b.d - 2, B.furnace); }
-        else set(b.x + 1, y0 + 1, b.z + 1, B.hay);
+        // a real door, a torch over it and a path to it
+        for (const [dx, dy, dz] of L.door) set(dx, dy + y0, dz, B["doorC_" + b.door]);
+        set(L.out[0], y0 + 3, L.out[1], B["torch_" + L.outTorch]);
+        if (!b.desert) set(L.out[0], y0, L.out[1], B.path);
+        const bk = L.back, last = bk.length - 1;
+        if (smithy) {   // forge: a lava pit behind fences, two furnaces, an anvil-like iron block and a chest of loot
+          set(bk[0][0], y0, bk[0][1], B.lava); set(bk[0][0], y0 + 1, bk[0][1], B.fence);
+          set(bk[1][0], y0 + 1, bk[1][1], B.furnace); set(bk[2][0], y0 + 1, bk[2][1], B.furnace);
+          set(bk[last][0], y0 + 1, bk[last][1], B.box);
+          const fr = L.front; set(fr[0][0], y0 + 1, fr[0][1], B.ironBlock); set(fr[fr.length - 1][0], y0 + 1, fr[fr.length - 1][1], B.bench);
+        } else {
+          const ax = L.axis;
+          set(bk[0][0], y0 + 1, bk[0][1], B["bed_foot_" + ax]); set(bk[1][0], y0 + 1, bk[1][1], B["bed_head_" + ax]);
+          if (b.big) {
+            set(bk[last][0], y0 + 1, bk[last][1], B.bookshelf); set(bk[last - 1][0], y0 + 1, bk[last - 1][1], B.box);
+            const fr = L.front; set(fr[0][0], y0 + 1, fr[0][1], B.bench); set(fr[fr.length - 1][0], y0 + 1, fr[fr.length - 1][1], B.furnace);
+          } else set(bk[last][0], y0 + 1, bk[last][1], B.hay);
+        }
       }
     }
   }
@@ -2727,6 +2825,7 @@ function placeBlock() {
   if ((id === B.wheatYoung || id === B.wheat) && getBlock(x, y - 1, z) !== B.farmland) return;
   if (!canPlaceAt(x, y, z, id)) return;
   setBlock(x, y, z, id); netEdit(x, y, z, id); sfx.place(id, [x + .5, y + .5, z + .5]); handSwing = 1;
+  if (id === B.lamp || id === B.ironBlock) checkGuardianBuild(x, y, z);
   if (survival()) { st.n--; if (st.n <= 0) slots[selSlot] = null; renderHotbar(); }
 }
 /* ---------- big content update: doors, beds, torches, ladders, bows, shears ---------- */
@@ -2882,7 +2981,7 @@ function useAction() {
     if (DOOR_IDS.has(target.id)) { toggleDoor(target.x, target.y, target.z); handSwing = 1; return; }
     if (BED_IDS.has(target.id)) { useBed(target.x, target.y, target.z); return; }
     if (target.id === B.bench) { openInv("bench"); return; }
-    if (target.id === B.box) { const k = posKey(target.x, target.y, target.z); if (!boxes[k]) boxes[k] = Array(27).fill(null); openInv("box", k); return; }
+    if (target.id === B.box) { const k = posKey(target.x, target.y, target.z); if (!boxes[k]) boxes[k] = villageLoot(target.x, target.y, target.z) || Array(27).fill(null); openInv("box", k); return; }
     if (target.id === B.furnace) { const k = posKey(target.x, target.y, target.z); if (!furnaces[k]) furnaces[k] = { s: [null, null, null], burn: 0, burnMax: 1, prog: 0 }; openInv("furnace", k); return; }
     if (target.id === B.enchanter) { openInv("enchant"); return; }
   }
@@ -3130,6 +3229,64 @@ function makeWisp() {   // a floating flame spirit of the Emberlands
   for (const s of [-1, 1]) box(.12, .1, .02, "#3a0a00", s * .13, .98, -.31, g, true);
   return { g, legs, head: core, w: .35, h: 1.5, speed: 2.5, kind: "wisp", hp: 10, dmg: 4, flies: true, ranged: true, basic: true };
 }
+function makeGuardian() {   // a big friendly iron protector
+  const g = new T.Group(), iron = "#d9d6cf", dk = "#a8a49a", vine = "#4a7a2a";
+  const legs = [limb(g, .38, 1.0, .38, dk, -.25, 1.0), limb(g, .38, 1.0, .38, dk, .25, 1.0)];
+  box(1.3, 1.05, .75, iron, 0, 1.55, 0, g); box(.85, .5, .55, dk, 0, 1.0, 0, g);
+  box(.3, .55, .05, vine, .3, 1.6, -.38, g); box(.18, .35, .05, vine, -.38, 1.35, -.38, g); box(.5, .12, .05, vine, -.1, 1.95, -.38, g);
+  const arms = [limb(g, .32, 1.55, .32, iron, -.82, 2.0), limb(g, .32, 1.55, .32, iron, .82, 2.0)];
+  const head = new T.Group(); head.position.set(0, 2.08, -.12); g.add(head);
+  box(.55, .6, .5, iron, 0, .3, 0, head); box(.13, .3, .12, dk, 0, .16, -.3, head);
+  box(.1, .07, .02, "#8a1a1a", -.14, .4, -.26, head, true); box(.1, .07, .02, "#8a1a1a", .14, .4, -.26, head, true);
+  return { g, legs, arms, head, w: .7, h: 2.7, speed: 1.1, kind: "guardian", hp: 100, passive: true, friend: true };
+}
+function guardianThink(c, dt, dist, toP) {
+  let tgt = null, best = 16;
+  if (c.angry > 0 && survival()) { c.angry -= dt; tgt = "player"; }
+  if (!tgt) for (const o of critters) if (isHostile(o)) { const d = o.pos.distanceTo(c.pos); if (d < best) { best = d; tgt = o; } }
+  const hit = (dmgTo, at) => { c.atkT = 1.3; c.swing = 1; sfx.punch([at.x, at.y + 1, at.z], true); dmgTo(); };
+  if (tgt === "player") {
+    c.dir = toP;
+    if (dist < 2.6 && c.atkT <= 0) hit(() => { hurt(7 + (Math.random() * 7 | 0), c.pos, "mob"); P.vel.y = 9; }, P.pos);
+    return dist > 2 ? c.speed * 1.3 : 0;
+  }
+  if (tgt) {
+    const dx = tgt.pos.x - c.pos.x, dz = tgt.pos.z - c.pos.z; c.dir = Math.atan2(-dx, -dz);
+    if (best < 2.6 && c.atkT <= 0) hit(() => { damageMob(tgt, 8 + (Math.random() * 8 | 0), c.pos); if (critters.includes(tgt) && !tgt.flies) tgt.vel.y = 9; }, tgt.pos);
+    return best > 2 ? c.speed * 1.4 : 0;
+  }
+  if (c.think <= 0) { c.think = 3 + Math.random() * 5; c.walk = Math.random() < .4 ? 1 : 0; c.dir += (Math.random() - .5) * 2; }
+  if (c.home) { const hx = c.home.x - c.pos.x, hz = c.home.z - c.pos.z; if (Math.hypot(hx, hz) > 14) { c.dir = Math.atan2(-hx, -hz); c.walk = 1; } }
+  if (dist < 4) { c.walk = 0; }
+  return c.walk * c.speed * .6;
+}
+// build one yourself: a T of four Blocks of Iron with a Lamp on top
+function checkGuardianBuild(x, y, z) {
+  for (let dy = -2; dy <= 2; dy++) for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) {
+    const lx = x + dx, ly = y + dy, lz = z + dz;
+    if (getBlock(lx, ly, lz) !== B.lamp || getBlock(lx, ly - 1, lz) !== B.ironBlock || getBlock(lx, ly - 2, lz) !== B.ironBlock) continue;
+    let arms = null;
+    if (getBlock(lx - 1, ly - 1, lz) === B.ironBlock && getBlock(lx + 1, ly - 1, lz) === B.ironBlock) arms = [[lx - 1, lz], [lx + 1, lz]];
+    else if (getBlock(lx, ly - 1, lz - 1) === B.ironBlock && getBlock(lx, ly - 1, lz + 1) === B.ironBlock) arms = [[lx, lz - 1], [lx, lz + 1]];
+    if (!arms) continue;
+    for (const [a, b, c] of [[lx, ly, lz], [lx, ly - 1, lz], [lx, ly - 2, lz], [arms[0][0], ly - 1, arms[0][1]], [arms[1][0], ly - 1, arms[1][1]]]) { setBlock(a, b, c, 0); netEdit(a, b, c, 0); }
+    puff(lx + .5, ly - 1, lz + .5, "sparkle", 30); sfx.tone(180, 360, .6, .2, "square", [lx + .5, ly, lz + .5]);
+    spawnCritter(lx + .5, ly - 2, lz + .5, "guardian", { home: { x: lx + .5, z: lz + .5, built: true } });
+    toast("An Iron Guardian woke up! It will protect you from monsters.");
+    return;
+  }
+}
+// loot in village smithies
+function villageLoot(x, y, z) {
+  for (const v of villagesNear(x, z, x, z)) for (const b of v.parts) if (b.t === "smithy" && b.chest && b.chest[0] === x && b.chest[1] === y && b.chest[2] === z) {
+    const r = mulberry32(hashStr(x + "," + y + "," + z) ^ SEED), out = Array(27).fill(null), put = (key, n) => { if (n > 0) out[r() * 27 | 0] = mk(B[key], n); };
+    put("ironBar", 1 + (r() * 5 | 0)); put("bread", 1 + (r() * 3 | 0)); put("apple", r() * 3 | 0); put("coal", r() * 6 | 0);
+    if (r() < .5) put("ironPick", 1); if (r() < .4) put("ironSword", 1); if (r() < .3) put("ironHelmet", 1); if (r() < .2) put("diamond", 1 + (r() * 2 | 0)); if (r() < .4) put("torch", 4 + (r() * 8 | 0));
+    for (const s of out) if (s && BLOCKS[s.id].tool) s.d = BLOCKS[s.id].tool.dur;
+    return out;
+  }
+  return null;
+}
 const PROF = {
   farmer: { robe: "#8a6a3a", hat: "#d8b04a", name: "Farmer" },
   smith: { robe: "#3a3a42", hat: "#55555e", name: "Smith" },
@@ -3148,7 +3305,7 @@ function makeTownsfolk(prof) {
   box(.7, .06, .7, p.hat, 0, .52, 0, head); box(.42, .2, .42, p.hat, 0, .64, 0, head);
   return { g, legs, head, w: .3, h: 1.95, speed: .9, kind: "townsfolk", hp: 20, passive: true, prof };
 }
-const MAKERS = { fluffle: makeFluffle, hopper: makeHopper, shambler: () => makeShambler(false), charred: () => makeShambler(true), rattler: makeRattler, skitter: makeSkitter, wisp: makeWisp };
+const MAKERS = { guardian: makeGuardian, fluffle: makeFluffle, hopper: makeHopper, shambler: () => makeShambler(false), charred: () => makeShambler(true), rattler: makeRattler, skitter: makeSkitter, wisp: makeWisp };
 function spawnCritter(x, y, z, kind, extra) {
   const c = kind === "townsfolk" ? makeTownsfolk(extra.prof) : (MAKERS[kind] || (Math.random() < .55 ? makeFluffle : makeHopper))();
   Object.assign(c, { pos: new T.Vector3(x, y, z), vel: new T.Vector3(), dir: Math.random() * 6.28, think: 0, onGround: false, walk: 0, hop: 0, flee: 0, maxHp: c.hp, hurtT: 0, atkT: 1 + Math.random(), fire: 0, lightT: 0, voiceT: 3 + Math.random() * 8, anim: Math.random() * 9 }, extra || {});
@@ -3231,6 +3388,7 @@ function updateVillagers() {
       v.spawned = true;
       const profs = ["farmer", "smith", "mason", "librarian"], n = 3 + (hash3(v.x, 5, v.z) * 3 | 0);
       for (let i = 0; i < n; i++) { const x = v.x + (i % 2 ? 4 : -4), z = v.z + (i < 2 ? 4 : -4) + i; const y = groundSpot(x, z); if (y > 0) spawnCritter(x + .5, y, z + .5, "townsfolk", { prof: profs[(i + (hash3(v.x, i, v.z) * 4 | 0)) % 4], home: v, trades: null }); }
+      { const gx = v.x + 5, gz = v.z - 5, gy = groundSpot(gx, gz); if (gy > 0) spawnCritter(gx + .5, gy, gz + .5, "guardian", { home: v }); }
     } else if (v.spawned && d > 120) {
       v.spawned = false;
       for (let i = critters.length - 1; i >= 0; i--) if (critters[i].home === v) removeCritter(i);
@@ -3262,7 +3420,8 @@ function updateCritters(dt) {
     const dx = P.pos.x - c.pos.x, dz = P.pos.z - c.pos.z, toP = Math.atan2(-dx, -dz);
     const chasing = isHostile(c) && survival() && state === "play" && dist < (c.kind === "wisp" ? 28 : 20);
     let sp = 0;
-    if (chasing) {
+    if (c.kind === "guardian") sp = guardianThink(c, dt, dist, toP);
+    else if (chasing) {
       c.dir = toP;
       if (c.ranged) {
         const want = c.kind === "wisp" ? 9 : 8;
@@ -3303,7 +3462,7 @@ function updateCritters(dt) {
     if (c.kind === "wisp") { c.legs.forEach((l, k) => { l.rotation.y = c.anim * 2 + k * Math.PI / 2; l.position.y = .9 + Math.sin(c.anim * 3 + k) * .15; }); }
     else if (c.kind === "skitter") c.legs.forEach((l, k) => l.rotation.x = moving ? Math.sin(t * 1.6 + k * 1.3) * .5 : 0);
     else c.legs.forEach((l, k) => l.rotation.x = moving ? Math.sin(t + k * Math.PI) * .7 : 0);
-    if (c.arms) { c.swing = Math.max(0, (c.swing || 0) - dt * 4); c.arms.forEach((a, k) => a.rotation.x = (c.kind === "rattler" ? -1.3 : -1.35) + Math.sin(t * .5 + k) * .08 - Math.sin((c.swing || 0) * Math.PI) * .6); }
+    if (c.arms) { c.swing = Math.max(0, (c.swing || 0) - dt * 4); c.arms.forEach((a, k) => a.rotation.x = (c.kind === "guardian" ? Math.sin(t * .25 + k * 3.1) * .2 * (moving ? 1 : 0) : c.kind === "rattler" ? -1.3 : -1.35) + Math.sin(t * .5 + k) * .08 - Math.sin((c.swing || 0) * Math.PI) * .6); }
     if (c.head && c.kind !== "wisp") c.head.rotation.x = moving ? 0 : Math.sin(t * .04) * .15 - .05;
     if (c.kind === "townsfolk" && dist < 5) { c.head.rotation.y = clamp(Math.atan2(Math.sin(toP - c.g.rotation.y), Math.cos(toP - c.g.rotation.y)), -1, 1); }
     // shade by how bright it is where they stand, and flash red when hurt
@@ -3333,7 +3492,7 @@ function damageMob(c, dmg, from) {
   if (from) { const dx = c.pos.x - from.x, dz = c.pos.z - from.z, l = Math.hypot(dx, dz) || 1; c.vel.x += dx / l * 6; c.vel.z += dz / l * 6; if (!c.flies) c.vel.y = 5; }
   const p = [c.pos.x, c.pos.y + 1, c.pos.z];
   if (c.passive) { c.flee = 3; c.walk = 1; if (from) c.dir = Math.atan2(-(c.pos.x - from.x), -(c.pos.z - from.z)) + Math.PI; c.think = 3; }
-  ({ fluffle: () => sfx.bleat(p), hopper: () => sfx.squeak(p), shambler: () => sfx.groan(p), charred: () => sfx.groan(p), rattler: () => sfx.rattle(p), skitter: () => sfx.skitter(p), wisp: () => sfx.crackle(p), townsfolk: () => sfx.hmm(p) })[c.kind]?.();
+  ({ fluffle: () => sfx.bleat(p), hopper: () => sfx.squeak(p), shambler: () => sfx.groan(p), charred: () => sfx.groan(p), rattler: () => sfx.rattle(p), skitter: () => sfx.skitter(p), wisp: () => sfx.crackle(p), townsfolk: () => sfx.hmm(p), guardian: () => sfx.tone(140, 90, .3, .22, "square", p) })[c.kind]?.();
   if (c.hp <= 0) killMob(c);
 }
 function killMob(c) {
@@ -3349,6 +3508,7 @@ function killMob(c) {
       rattler: [[B.bone, 1 + r(2)], [B.flint, r(2)]],
       skitter: [[B.silk, r(3)]],
       wisp: [[B.emberQuartz, 1 + r(2)], [B.glowDust, r(2)]],
+      guardian: [[B.ironBar, 3 + r(3)], [B.flowerRed, r(2)]],
     }[c.charred ? "shambler" : c.kind] || [];
     for (const [id, n] of drops) if (n > 0) spawnDrop(c.pos.x, c.pos.y + .5, c.pos.z, id, n);
     dropXP(c.pos.x, c.pos.y + .5, c.pos.z, c.passive ? 1 + r(3) : 5);
@@ -3369,6 +3529,7 @@ function swingAtMob(force) {   // returns true when a creature (not a block) is 
   atkCool = tool && tool.type === "sword" ? .42 : .55; handSwing = 1; exhaust(.1);
   sfx.punch([m.pos.x, m.pos.y + 1, m.pos.z], crit);
   if (m.kind === "townsfolk") { m.flee = 1; m.walk = 1; m.dir = Math.atan2(-(m.pos.x - P.pos.x), -(m.pos.z - P.pos.z)) + Math.PI; m.vel.y = 4; sfx.hmm([m.pos.x, m.pos.y + 1, m.pos.z]); return true; }
+  if (m.kind === "guardian" && survival()) m.angry = 12;
   damageMob(m, mode === "creative" ? 100 : dmg, P.pos);
   if (survival() && tool && tool.type !== "armor") wearTool(tool.type === "sword" ? 1 : 2);
   return true;
@@ -3779,6 +3940,10 @@ RECIPES.push(
   { out: "homefinder", n: 1, shape: [".i.", "igi", ".i."], key: { i: "ironBar", g: "glowDust" }, tip: "Hold the Homefinder to see which way home is on the bar at the top of the screen." },
   { out: "stoneBricks", n: 4, shape: ["ss", "ss"], key: { s: "stone" } },
   { out: "mossyBricks", n: 1, items: ["stoneBricks", "leaves"] },
+);
+RECIPES.push(
+  { out: "ironBlock", n: 1, shape: ["iii", "iii", "iii"], key: { i: "ironBar" }, tip: "Stack four Blocks of Iron in a T and put a Lamp on top to build an Iron Guardian!" },
+  { out: "ironBar", n: 9, items: ["ironBlock"] },
 );
 const SMELT = { rawIron: "ironBar", oreIron: "ironBar", sand: "glass", cobble: "stone", rawMeat: "cookedMeat", log: "coal", paleLog: "coal", clay: "brick", cactus: "clothGreen", oreDark: "coal", oreDiamond: "diamond", oreEmber: "emberQuartz", cinder: "emberBrick", wheatItem: "bread" };
 const FUEL = { coal: 32, log: 6, paleLog: 6, planks: 6, stick: 2, bench: 6, box: 6, lavaBucket: 400, hay: 8, bookshelf: 6, woodPick: 4, woodAxe: 4, woodShovel: 4, woodSword: 4 };
@@ -4230,7 +4395,7 @@ function saveNow() {
   if (!curWorld || state === "title" || state === "loading") return;
   editsAll[dim] = edits;
   const ok = store.set("blockhaven.w." + curWorld, {
-    v: 3, seed: SEED, mode, edits: editsAll[0], edits1: editsAll[1], dim, boxes, furnaces, slots, armor, dayTime, spawn, returnPos,
+    v: 3, seed: SEED, mode, wtype: worldType, wbiome: wtBiome, edits: editsAll[0], edits1: editsAll[1], dim, boxes, furnaces, slots, armor, dayTime, spawn, returnPos,
     player: { x: P.pos.x, y: P.pos.y, z: P.pos.z, yaw: P.yaw, pitch: P.pitch, health: P.health, flying: P.flying, food: P.food, sat: P.sat, air: P.air, xp: P.xp, level: P.level, enchSeed: P.enchSeed || 1 },
   });
   const m = worlds.find(w => w.id === curWorld); if (m) { m.played = Date.now(); saveIndex(); }
@@ -4240,7 +4405,7 @@ function findSpawn() {
   for (let r = 0; r < 400; r += 8) for (let a = 0; a < 6.28; a += .5) {
     const x = Math.round(Math.cos(a) * r), z = Math.round(Math.sin(a) * r);
     const t = terrainAt(x, z);
-    if (t.h > SEA + 1 && t.h < SEA + 25 && t.biome !== "desert") return { x: x + .5, y: t.h + 2, z: z + .5 };
+    if (t.h > SEA + 1 && t.h < SEA + 25 && (t.biome !== "desert" || worldType !== "normal")) return { x: x + .5, y: t.h + 2, z: z + .5 };
     if (r === 0) break;
   }
   return { x: .5, y: SEA + 10, z: .5 };
@@ -4260,6 +4425,7 @@ function beginWorld(w, id) {
   sfx.init();
   clearWorld();
   curWorld = id;
+  worldType = WORLD_TYPES[w.wtype] ? w.wtype : "normal"; wtBiome = SINGLE_BIOMES.includes(w.wbiome) ? w.wbiome : "plains";
   setSeed(w.seed); mode = w.mode === "creative" ? "creative" : "survival";
   villageCache.clear();
   editsAll = { 0: w.edits && typeof w.edits === "object" ? w.edits : {}, 1: w.edits1 && typeof w.edits1 === "object" ? w.edits1 : {} };
@@ -4288,18 +4454,20 @@ function beginWorld(w, id) {
   state = "loading";
   $("tFly").hidden = mode !== "creative";
 }
-function createWorld(name, seed, m) {
+function createWorld(name, seed, m, wt = "normal", wb = "plains") {
   if (worlds.length >= WMAX) return;
   const id = "w" + Date.now().toString(36) + (Math.random() * 1e4 | 0);
-  worlds.unshift({ id, name, seed, mode: m, created: Date.now(), played: Date.now() });
+  worlds.unshift({ id, name, seed, mode: m, wtype: wt, wbiome: wb, created: Date.now(), played: Date.now() });
   saveIndex();
-  beginWorld({ seed, mode: m }, id);
+  beginWorld({ seed, mode: m, wtype: wt, wbiome: wb }, id);
 }
 function playWorld(id) {
   const w = store.get("blockhaven.w." + id, null);
   const meta = worlds.find(x => x.id === id);
   if (!w && !meta) return;
-  beginWorld(w || { seed: meta.seed, mode: meta.mode }, id);
+  const ww = w || { seed: meta.seed, mode: meta.mode };
+  if (!ww.wtype && meta) { ww.wtype = meta.wtype; ww.wbiome = meta.wbiome; }
+  beginWorld(ww, id);
 }
 function deleteWorld(id) {
   worlds = worlds.filter(w => w.id !== id); saveIndex();
@@ -4344,7 +4512,7 @@ function showWorlds() {
     const card = document.createElement("div"); card.className = "wcard";
     const info = document.createElement("div"); info.className = "wi";
     const nm = document.createElement("b"); nm.textContent = w.name;
-    const sm = document.createElement("div"); sm.className = "small"; sm.textContent = (w.mode === "creative" ? "Creative" : "Survival") + " · played " + ago(w.played);
+    const sm = document.createElement("div"); sm.className = "small"; sm.textContent = (w.mode === "creative" ? "Creative" : "Survival") + (w.wtype && w.wtype !== "normal" ? " · " + (w.wtype === "single" ? BIOME_NAMES[w.wbiome] || "One Biome" : WORLD_TYPES[w.wtype]) : "") + " · played " + ago(w.played);
     info.append(nm, sm);
     const play = b("▶ Play", "go", () => playWorld(w.id));
     const del = b("Delete", "red", () => {
@@ -4431,7 +4599,7 @@ function onHostMsg(conn, m) {
     if (net.conns.size >= 7) { conn.send({ t: "full" }); setTimeout(() => conn.close(), 600); return; }
     const name = cleanName(m.name);
     net.conns.set(id, { conn, name });
-    conn.send({ t: "welcome", id, seed: SEED, mode, edits: editsAll[0], boxes, dayTime, spawn, host: playerName });
+    conn.send({ t: "welcome", id, seed: SEED, mode, wtype: worldType, wbiome: wtBiome, edits: editsAll[0], boxes, dayTime, spawn, host: playerName });
     conn.send({ t: "join", id: "host", name: playerName });
     for (const [oid, o] of net.conns) if (oid !== id) conn.send({ t: "join", id: oid, name: o.name });
     broadcast({ t: "join", id, name }, id);
@@ -4467,7 +4635,7 @@ async function joinGame() {
         clearTimeout(to); done = true;
         net.role = "guest"; net.myId = m.id; net.hostName = cleanName(m.host); net.code = code;
         st.textContent = "";
-        beginWorld({ seed: m.seed >>> 0, mode: m.mode, edits: m.edits, boxes: m.boxes, dayTime: m.dayTime, spawn: m.spawn }, null);
+        beginWorld({ seed: m.seed >>> 0, mode: m.mode, wtype: m.wtype, wbiome: m.wbiome, edits: m.edits, boxes: m.boxes, dayTime: m.dayTime, spawn: m.spawn }, null);
       } else if (m.t === "full") { clearTimeout(to); fail("That world is full (8 players max)."); }
       else if (net.role === "guest") handleNet(m);
     });
@@ -4737,6 +4905,10 @@ $("friendsBack").onclick = showTitle;
 $("joinBtn").onclick = joinGame;
 $("worldsBack").onclick = showTitle;
 $("newBack").onclick = showWorlds;
+for (const k in WORLD_TYPES) { const o = document.createElement("option"); o.value = k; o.textContent = WORLD_TYPES[k]; $("wtIn").appendChild(o); }
+for (const k of SINGLE_BIOMES) { const o = document.createElement("option"); o.value = k; o.textContent = BIOME_NAMES[k]; $("wbIn").appendChild(o); }
+const WT_HELP = { normal: "Hills, oceans, caves and every biome.", flat: "Perfectly flat grass everywhere. Great for building!", islands: "Little islands scattered across a big ocean.", mountains: "Huge mountains and deep valleys.", single: "The whole world is one biome. Pick it below." };
+$("wtIn").onchange = () => { $("wbRow").hidden = $("wtIn").value !== "single"; $("wtHelp").textContent = WT_HELP[$("wtIn").value]; };
 $("modeSeg").onclick = e => {
   const m = e.target.dataset.m; if (!m) return; newMode = m;
   for (const b of $("modeSeg").children) b.classList.toggle("on", b.dataset.m === m);
@@ -4745,7 +4917,7 @@ $("modeSeg").onclick = e => {
 $("newGo").onclick = () => {
   const s = $("seedIn").value.trim();
   const seed = s ? (/^\d+$/.test(s) ? +s >>> 0 : hashStr(s)) : (Math.random() * 4294967296) >>> 0;
-  createWorld($("nameWIn").value.trim().slice(0, 24) || "World " + (worlds.length + 1), seed, newMode);
+  createWorld($("nameWIn").value.trim().slice(0, 24) || "World " + (worlds.length + 1), seed, newMode, $("wtIn").value, $("wbIn").value);
 };
 let optFrom = "title";
 function showOpts(from) { optFrom = from; $(from).hidden = true; $("options").hidden = false; syncOpts(); }

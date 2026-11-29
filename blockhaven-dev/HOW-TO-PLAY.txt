@@ -74,3 +74,14 @@ DOORS, BEDS AND MORE (part 1 of the big content update)
   they are and how far. Turn toward a dot to face that friend.
 - New settings: field of view, brightness, volume, view bobbing, show where I am
   (coordinates and biome), flip up and down look, clouds, and screen buttons size.
+
+WORLD TYPES, VILLAGES AND IRON GUARDIANS (part 2)
+- When you make a new world, pick a World type: Normal, Flat, Islands,
+  Big Mountains, or One Biome (then pick which biome).
+- Villages now have houses with real doors, beds and torches, lamp posts along
+  the roads, fenced farms, a smithy with a lava forge and a chest of loot, and a
+  stone lookout tower with a ladder up to the roof.
+- Every village has an Iron Guardian. It walks around and fights monsters.
+  Don't hit it, or it will hit back hard!
+- Build your own: 9 iron bars make a Block of Iron. Stack 4 Blocks of Iron in a T
+  (2 tall in the middle with one on each side at the top) and put a Lamp on top.
