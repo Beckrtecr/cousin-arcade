@@ -53,3 +53,24 @@ BETTER GRAPHICS
   Fancy: everything except the shadows. Fast: the plain look for slower computers.
 - The bag, chests and hotbar have a new look: sharper item pictures, darker slots
   that light up when you point at them, and the item name pops up next to the pointer.
+
+DOORS, BEDS AND MORE (part 1 of the big content update)
+- Doors: 6 planks in a 2x3 makes 3 doors. Use a door to open or close it.
+  Monsters can't get through a closed door.
+- Beds: 3 white cloth on top of 3 planks. Use a bed at night to sleep until
+  morning. Using a bed any time makes it the place you wake up.
+- Torches (coal on a stick) go on the ground or on walls and keep monsters away.
+- Ladders (7 sticks in an H): put one on a wall and walk into it to climb.
+  Hold Shift to stay still on a ladder.
+- Fences (planks and sticks) join up with each other.
+- Bow (3 sticks and 3 silk thread) and Arrows (flint on a stick). Hold use to pull
+  back, let go to shoot. A longer pull shoots farther and hits harder.
+- Shears (2 iron bars): cut leaves fast, and use them on a fluffle for white cloth.
+- Sun Apple (an apple ringed by 8 sunstone) heals 4 hearts.
+- Bowl (3 planks) and Mushroom Stew (bowl, red mushroom, brown mushroom).
+- Homefinder (4 iron bars around glow dust): hold it to see which way home is.
+- Stone Bricks (4 stone) and Mossy Stone Bricks.
+- Locator bar: when friends are in your world, a bar at the top shows which way
+  they are and how far. Turn toward a dot to face that friend.
+- New settings: field of view, brightness, volume, view bobbing, show where I am
+  (coordinates and biome), flip up and down look, clouds, and screen buttons size.
