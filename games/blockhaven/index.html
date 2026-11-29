@@ -217,7 +217,15 @@
   #itemTip { position: fixed; z-index: 40; pointer-events: none; padding: 5px 9px; font-size: 14px; font-weight: bold; color: #fff; white-space: nowrap;
     background: rgba(20,10,30,.94); border: 2px solid #4a2a8a; border-radius: 5px; box-shadow: inset 0 0 0 1px rgba(160,110,255,.35), 0 4px 12px rgba(0,0,0,.5); text-shadow: 1px 1px 0 #000; display: none; }
   /* locator bar, coordinates, screen size */
-  #hotbar, #stats, #blockName, #locBar, .panel { zoom: var(--ui, 1); }
+  #hotbar, #stats, #blockName, #locBar, .panel { zoom: calc(var(--ui, 1) * var(--fit, 1)); }
+  #inv .panel { zoom: var(--ui, 1); }
+  #touch .tb, #stick { zoom: calc(var(--ui, 1) * var(--fitB, 1)); }
+  html.touchUI .pcTips, html:not(.touchUI) .touchTips { display: none; }
+  #rotHint { display: none; position: absolute; left: 50%; top: calc(64px + env(safe-area-inset-top, 0px)); transform: translateX(-50%); padding: 6px 12px; border-radius: 8px; background: rgba(0,0,0,.55); color: #fff; font-size: 13px; font-weight: bold; white-space: nowrap; pointer-events: none; animation: rotFade 7s forwards; }
+  @keyframes rotFade { 0%, 80% { opacity: 1; } 100% { opacity: 0; } }
+  @media (orientation: portrait) { #rotHint { display: block; } }
+  html.touchUI #inv .panel { max-height: 100%; }
+  html.touchUI .screen { padding: max(6px, env(safe-area-inset-top, 0px)) max(6px, env(safe-area-inset-right, 0px)) 6px max(6px, env(safe-area-inset-left, 0px)); }
   #locBar { position: absolute; left: 50%; top: calc(14px + env(safe-area-inset-top, 0px)); transform: translateX(-50%); width: min(380px, 70vw); height: 20px; border-radius: 10px;
     background: linear-gradient(rgba(0,0,0,.45), rgba(0,0,0,.3)); border: 2px solid rgba(255,255,255,.28); box-shadow: 0 2px 10px rgba(0,0,0,.35); }
   #locBar::before { content: ""; position: absolute; left: 50%; top: 2px; bottom: 2px; width: 2px; margin-left: -1px; background: rgba(255,255,255,.55); }
@@ -264,6 +272,7 @@
   <button class="tb" id="tFly">FLY</button>
   <button class="tb" id="tInv">BAG</button>
   <button class="tb" id="tPause">II</button>
+  <div id="rotHint">Turn your phone sideways for a bigger view</div>
 </div>
 
 <div id="loading" hidden>Building the world…</div>
@@ -275,12 +284,16 @@
     <button class="mbtn go" id="playBtn">Play</button>
     <button class="mbtn" id="friendsBtn">Play with Friends</button>
     <button class="mbtn" id="optBtn">Settings</button>
-    <div class="small">
+    <div class="small touchTips">
+      Left joystick to walk (push all the way to run) · drag anywhere to look · tap to hit · hold still to mine ·
+      <b>USE</b> to place or use · <b>JUMP</b> (double-tap to fly in Creative) · <b>DOWN</b> to sneak · tap a hotbar slot to pick it · <b>BAG</b> for your stuff
+    </div>
+    <div class="small pcTips">
       <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move · mouse look · <kbd>Space</kbd> jump (double-tap to fly in Creative) ·
       <kbd>Shift</kbd> sneak · <kbd>Ctrl</kbd> sprint · left click break · right click place or use · <kbd>1</kbd>-<kbd>9</kbd> / wheel pick ·
       <kbd>E</kbd> bag · <kbd>Esc</kbd> pause
     </div>
-    <div class="small">Controller: left stick move · right stick look · <b>A</b> jump · <b>RT</b> break · <b>LT</b> place/use · <b>LB</b>/<b>RB</b> hotbar · <b>Y</b> bag · <b>Start</b> pause</div>
+    <div class="small pcTips">Controller: left stick move · right stick look · <b>A</b> jump · <b>RT</b> break · <b>LT</b> place/use · <b>LB</b>/<b>RB</b> hotbar · <b>Y</b> bag · <b>Start</b> pause</div>
   </div>
 </div>
 
@@ -382,6 +395,7 @@
 <div id="cursorStack"></div>
 <svg id="padCursor" hidden viewBox="0 0 26 26"><path d="M2 2 L2 22 L8 16 L12 25 L16 23 L12 15 L20 15 Z" fill="#fff" stroke="#000" stroke-width="2" stroke-linejoin="round"/></svg>
 
+<script>try { document.write('<script src="../../mobile-mode.js?v=' + Date.now() + '"><\/script>'); } catch (e) {}</script>
 <script src="three.min.js"></script>
 <script>
 "use strict";
@@ -400,7 +414,14 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const lerp = (a, b, t) => a + (b - a) * t;
 function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 function hashStr(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
-const TOUCH = (() => { try { return matchMedia("(pointer: coarse)").matches || new URLSearchParams(location.search).get("touch") === "1"; } catch (e) { return false; } })();
+const TOUCH = (() => {
+  try {
+    if (new URLSearchParams(location.search).get("touch") === "1") return true;
+    if (window.CousinMode) return CousinMode.isMobile();   // the arcade's PC / phone switch
+    return matchMedia("(pointer: coarse)").matches;
+  } catch (e) { return false; }
+})();
+document.documentElement.classList.toggle("touchUI", TOUCH);
 
 /* ---------- simplex noise (2D + 3D) ---------- */
 function makeNoise(seed) {
@@ -2056,6 +2077,13 @@ let gfx = store.get("blockhaven.gfx", TOUCH ? 1 : 3);   // 3 best (sun shadows),
 let fovBase = store.get("blockhaven.fov", 72), brightness = store.get("blockhaven.bright", 50), volume = store.get("blockhaven.vol", 100);
 let viewBob = store.get("blockhaven.bob", true), showCoords = store.get("blockhaven.coords", false), invertY = store.get("blockhaven.invert", false), cloudsOn = store.get("blockhaven.clouds", true), uiSize = store.get("blockhaven.ui", 1);
 document.documentElement.style.setProperty("--ui", uiSize);
+function fitUI() {
+  // small phone screens get a smaller HUD and menus so everything fits
+  const f = TOUCH ? clamp(Math.min(innerHeight / 540, innerWidth / 760), .6, 1) : 1;
+  document.documentElement.style.setProperty("--fit", f.toFixed(3));
+  document.documentElement.style.setProperty("--fitB", Math.max(.75, f).toFixed(3));
+}
+fitUI(); window.addEventListener("resize", fitUI);
 const renderer = new T.WebGLRenderer({ canvas, antialias: !TOUCH, powerPreference: "high-performance" });
 renderer.outputColorSpace = T.SRGBColorSpace;
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, TOUCH ? 1.5 : 2));

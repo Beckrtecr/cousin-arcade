@@ -114,3 +114,16 @@ THE POWER UPDATE (part 3)
     it. Power stops a funnel.
 - Quartz Block (4 ember quartz), Quartz Pillar (2 quartz blocks stacked makes 2),
   and Carved Quartz (a quartz block and ember quartz).
+
+MOBILE MODE
+- Turn on the phone switch at the top right of the arcade home page (phones
+  start in mobile mode on their own). Blockhaven then shows touch controls.
+- Left joystick: walk. Push it all the way up to run.
+- Drag anywhere else on the screen to look around.
+- Tap to hit. Hold your finger still to keep mining. HIT does the same.
+- USE: place the block you're holding, or use things (doors, levers, beds, boxes).
+- JUMP (double-tap it in Creative to fly), DOWN to sneak or fly down, FLY in Creative.
+- Tap a hotbar slot to pick it. BAG opens your stuff, II pauses.
+- On small screens the hotbar and menus shrink to fit. Settings > Screen buttons
+  size makes the buttons bigger or smaller. Hold the phone sideways for the
+  biggest view.
