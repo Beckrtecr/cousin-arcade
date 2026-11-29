@@ -45,3 +45,11 @@ DROPPED ITEMS, CAVES AND BIOMES
   Press F3 to see which one you are in.
 - Caves are much bigger: winding tunnels, giant caverns, deep canyons, mossy glades,
   mushrooms, glowing crystals, underground lakes and lava at the very bottom.
+
+BETTER GRAPHICS
+- Options > Graphics now has Best, Fancy and Fast.
+  Best: real sun shadows from trees, cliffs and builds, warm sunlit sides and cool
+  shaded sides, thick 3D clouds and a warm haze toward the sun.
+  Fancy: everything except the shadows. Fast: the plain look for slower computers.
+- The bag, chests and hotbar have a new look: sharper item pictures, darker slots
+  that light up when you point at them, and the item name pops up next to the pointer.
