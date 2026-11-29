@@ -85,3 +85,32 @@ WORLD TYPES, VILLAGES AND IRON GUARDIANS (part 2)
   Don't hit it, or it will hit back hard!
 - Build your own: 9 iron bars make a Block of Iron. Stack 4 Blocks of Iron in a T
   (2 tall in the middle with one on each side at the top) and put a Lamp on top.
+
+THE POWER UPDATE (part 3)
+- Spark Ore is deep underground (below layer 18). Mine it with an iron pickaxe
+  or better to get Spark Dust. Place Spark Dust on the floor to lay Spark Wire.
+  Wire carries power up to 15 blocks and joins up with wire next to it, one step
+  up, or one step down.
+- Things that make power:
+  - Lever (stick on cobblestone): use it to flip it on or off.
+  - Button (1 stone): gives power for one second when you use it.
+  - Pressure Plate (2 stone side by side): on while someone stands on it.
+  - Light Weighted Plate (2 sunstone) and Heavy Weighted Plate (2 iron bars):
+    more things on them, even dropped items, means more power.
+  - Block of Spark (9 spark dust): always on. Turns back into 9 dust.
+  - Daylight Sensor (3 glass, 3 ember quartz, 3 planks): more power when the
+    sky is brighter. It needs open sky above it.
+  - Trapped Box (a box and spark dust): on while someone has it open.
+  - Fill Gauge (spark dust around ember quartz, 3 stone under): put it next to a
+    box, funnel, tosser or furnace. The fuller that is, the more power.
+- Things that use power:
+  - Power Lamp (4 spark dust around a lamp): lights up when powered.
+  - Doors open when powered and close when the power stops.
+  - Tosser (7 cobblestone with spark dust in the bottom middle): every time it
+    gets power it throws out one item, or pushes it into a box in front of it.
+    It faces you when you place it.
+  - Funnel (5 iron bars around a box): pulls items from the box above it, or
+    picks up items dropped on top, and pushes them into the box or furnace below
+    it. Power stops a funnel.
+- Quartz Block (4 ember quartz), Quartz Pillar (2 quartz blocks stacked makes 2),
+  and Carved Quartz (a quartz block and ember quartz).

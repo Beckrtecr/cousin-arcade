@@ -870,6 +870,26 @@ paintTile("ironBlock", ({ put, r, shade, rgb }) => {
   const c = rgb("#d8d8dc");
   for (let y = 0; y < TS; y++) for (let x = 0; x < TS; x++) { const edge = x === 0 || y === 0, dark = x === 15 || y === 15, rivet = (x === 2 || x === 13) && (y === 2 || y === 13); put(x, y, shade(c, rivet ? .7 : edge ? 1.12 : dark ? .72 : (y === 7 || y === 8 ? .9 : 1) + (r() - .5) * .06)); }
 });
+// ---- power update tiles ----
+paintTile("oreSpark", noisy("#8a8a8e", .22, ({ put, r, rgb }) => { for (let i = 0; i < 6; i++) { const x = 1 + r() * 13 | 0, y = 1 + r() * 13 | 0; put(x, y, rgb("#ff2a2a")); put(x + 1, y, rgb("#c81414")); put(x, y + 1, rgb("#ff6a5a")); } }));
+paintTile("wireOff", ({ put, r, rgb }) => { for (let y = 0; y < TS; y++) for (let x = 0; x < TS; x++) if (r() < .8) put(x, y, rgb(r() < .5 ? "#5a0e0e" : "#781414")); });
+paintTile("wireOn", ({ put, r, rgb }) => { for (let y = 0; y < TS; y++) for (let x = 0; x < TS; x++) if (r() < .8) put(x, y, rgb(r() < .3 ? "#ffb0a0" : r() < .6 ? "#ff3a2a" : "#e01a10")); });
+paintTile("leverStick", noisy("#8a5a2b", .25));
+paintTile("sparkBlock", ({ put, r, shade, rgb }) => { const c = rgb("#c41a14"); for (let y = 0; y < TS; y++) for (let x = 0; x < TS; x++) { const edge = x === 0 || y === 0 || x === 15 || y === 15, grid = (x % 5 === 2 && y % 5 === 2); put(x, y, edge ? shade(c, .6) : grid ? rgb("#ff9a8a") : shade(c, 1 + (r() - .5) * .25)); } });
+paintTile("sensorTop", ({ put, r, shade, rgb }) => { for (let y = 0; y < TS; y++) for (let x = 0; x < TS; x++) { const frame = x % 5 === 0 || y % 5 === 0; put(x, y, frame ? shade(rgb("#8a6a3a"), 1 + (r() - .5) * .2) : shade(rgb("#3a5fa8"), 1 + (x + y < 10 ? .2 : 0) + (r() - .5) * .1)); } });
+paintTile("sensorSide", ({ put, r, shade, rgb }) => { for (let y = 10; y < TS; y++) for (let x = 0; x < TS; x++) put(x, y, shade(rgb("#9a7a48"), (y === 10 ? 1.15 : 1) + (r() - .5) * .18)); });
+paintTile("powerLampOff", ({ put, r, shade, rgb }) => { for (let y = 0; y < TS; y++) for (let x = 0; x < TS; x++) { const frame = x < 2 || y < 2 || x > 13 || y > 13, cross = x === 7 || x === 8 || y === 7 || y === 8; put(x, y, frame ? shade(rgb("#5e3c1c"), 1 + (r() - .5) * .2) : cross ? shade(rgb("#3a2a1a"), 1) : shade(rgb("#6a4a2a"), 1 + (r() - .5) * .25)); } });
+paintTile("powerLampOn", ({ put, r, shade, rgb }) => { for (let y = 0; y < TS; y++) for (let x = 0; x < TS; x++) { const frame = x < 2 || y < 2 || x > 13 || y > 13, cross = x === 7 || x === 8 || y === 7 || y === 8; put(x, y, frame ? shade(rgb("#7a5228"), 1 + (r() - .5) * .2) : cross ? shade(rgb("#c87a2a"), 1) : shade(rgb("#ffd890"), 1 + (r() - .5) * .18)); } });
+paintTile("funnel", noisy("#4a4a52", .2, ({ put, rgb }) => { for (let i = 0; i < TS; i++) { put(i, 0, rgb("#6a6a74")); put(0, i, rgb("#6a6a74")); } }));
+paintTile("funnelTop", ({ put, r, shade, rgb }) => { for (let y = 0; y < TS; y++) for (let x = 0; x < TS; x++) { const rim = x < 2 || y < 2 || x > 13 || y > 13; put(x, y, rim ? shade(rgb("#5a5a62"), 1 + (r() - .5) * .15) : shade(rgb("#1e1e24"), 1 + (r() - .5) * .2)); } });
+paintTile("tosserFront", ({ put, r, shade, rgb }) => { const c = rgb("#8a8a8e"); for (let y = 0; y < TS; y++) for (let x = 0; x < TS; x++) { const hole = x > 4 && x < 11 && y > 4 && y < 11; put(x, y, hole ? shade(rgb("#1a1a1e"), 1 + (y < 7 ? .3 : 0)) : shade(c, (x === 4 || y === 4 || x === 11 || y === 11 ? .75 : 1) + (r() - .5) * .2)); } });
+paintTile("trappedSide", ({ put, r, shade, rgb }) => { const c = rgb("#9a6a38"); for (let y = 0; y < TS; y++) for (let x = 0; x < TS; x++) { const band = y === 5 || y === 6, lock = x >= 6 && x <= 9 && y >= 4 && y <= 8; put(x, y, lock ? rgb(y === 4 ? "#ff6a5a" : "#c81414") : band ? shade(rgb("#5e3c1c"), 1) : shade(c, (x % 4 === 0 ? .85 : 1) + (r() - .5) * .15)); } });
+paintTile("gaugeTop", ({ put, r, shade, rgb }) => { for (let y = 0; y < TS; y++) for (let x = 0; x < TS; x++) { const dot = ((x - 4) ** 2 + (y - 4) ** 2 < 3) || ((x - 11) ** 2 + (y - 4) ** 2 < 3) || ((x - 7.5) ** 2 + (y - 12) ** 2 < 3); put(x, y, dot ? rgb("#e01a10") : shade(rgb("#a8a8ac"), 1 + (r() - .5) * .12)); } });
+paintTile("plateLight", noisy("#f2c83a", .15));
+paintTile("quartz", ({ put, r, shade, rgb }) => { for (let y = 0; y < TS; y++) for (let x = 0; x < TS; x++) put(x, y, shade(rgb("#ece4da"), 1 + (r() - .5) * .06)); });
+paintTile("quartzPillar", ({ put, r, shade, rgb }) => { for (let y = 0; y < TS; y++) for (let x = 0; x < TS; x++) put(x, y, shade(rgb("#ece4da"), (x === 0 || x === 15 ? .82 : x === 1 || x === 14 ? 1.05 : 1) + (r() - .5) * .05)); });
+paintTile("quartzPillarTop", ({ put, r, shade, rgb }) => { for (let y = 0; y < TS; y++) for (let x = 0; x < TS; x++) { const ring = Math.max(Math.abs(x - 7.5), Math.abs(y - 7.5)); put(x, y, shade(rgb("#ece4da"), (ring > 7 ? .82 : ring > 5 && ring < 6 ? .88 : 1) + (r() - .5) * .05)); } });
+paintTile("quartzChiseled", ({ put, r, shade, rgb }) => { for (let y = 0; y < TS; y++) for (let x = 0; x < TS; x++) { const d = Math.abs(x - 7.5) + Math.abs(y - 7.5), edge = x === 0 || y === 0 || x === 15 || y === 15; put(x, y, shade(rgb("#ece4da"), edge ? .8 : (d > 4.5 && d < 5.6) || d < 1.5 ? .78 : 1 + (r() - .5) * .05)); } });
 const atlas = new T.CanvasTexture(atlasCanvas);
 atlas.magFilter = T.NearestFilter; atlas.minFilter = T.NearestFilter; atlas.generateMipmaps = false;
 atlas.colorSpace = T.SRGBColorSpace;
@@ -1007,6 +1027,53 @@ for (const ax of ["x", "z"]) for (const part of ["head", "foot"]) {
 defHi("stoneBricks", "Stone Bricks", "stoneBricks", { hard: 1.5 });
 defHi("mossyBricks", "Mossy Stone Bricks", "mossyBricks", { hard: 1.5 });
 defHi("ironBlock", "Block of Iron", "ironBlock", { hard: 5 });
+// ---- power update blocks ----
+const POWER_NODE = new Uint8Array(256);
+const wireLvl = new Map(), pressedPlates = new Set(), buttonUntil = new Map();
+defHi("oreSpark", "Spark Ore", "oreSpark", { hard: 3, drop: "sparkDust", xp: 2 });
+defHi("sparkWire", "Spark Wire", "wireOff", { kind: "shape", hard: 0, creative: false, drop: "sparkDust", power: "wire", floor: true,
+  lit: (wx, y, wz) => (wireLvl.get(posKey(wx, y, wz)) || 0) > 0,
+  boxes: (at, x, y, z, wx, wz) => {
+    const t = (wireLvl.get(posKey(wx, y, wz)) || 0) > 0 ? TILE.wireOn : TILE.wireOff;
+    const link = (dx, dz) => { const n = at(x + dx, y, z + dz); return POWER_NODE[n] || at(x + dx, y + 1, z + dz) === B.sparkWire || (!isOpaque(n) && at(x + dx, y - 1, z + dz) === B.sparkWire); };
+    let s = { e: link(1, 0), w: link(-1, 0), s: link(0, 1), n: link(0, -1) };
+    const cnt = s.e + s.w + s.s + s.n;
+    if (!cnt) s = { e: 1, w: 1, s: 1, n: 1 }; else if (cnt === 1) { if (s.e || s.w) s.e = s.w = 1; else s.n = s.s = 1; }
+    const out = [[5, 0, 5, 11, 1, 11, t]];
+    if (s.e) out.push([11, 0, 6, 16, 1, 10, t]); if (s.w) out.push([0, 0, 6, 5, 1, 10, t]);
+    if (s.s) out.push([6, 0, 11, 10, 1, 16, t]); if (s.n) out.push([6, 0, 0, 10, 1, 5, t]);
+    return out;
+  } });
+defHi("leverOff", "Lever", "cobble", { kind: "shape", hard: .5, power: "src", floor: true, drop: "leverOff", boxes: () => [[5, 0, 4, 11, 2, 12], [7, 2, 5, 9, 9, 7, TILE.leverStick]] });
+defHi("leverOn", "Lever", "cobble", { kind: "shape", hard: .5, power: "src", floor: true, creative: false, drop: "leverOff", boxes: () => [[5, 0, 4, 11, 2, 12], [7, 2, 9, 9, 9, 11, TILE.leverStick]] });
+defHi("button", "Button", "stone", { kind: "shape", hard: .5, power: "src", floor: true, boxes: (at, x, y, z, wx, wz) => [[5, 0, 6, 11, (buttonUntil.get(posKey(wx, y, wz)) || 0) > performance.now() ? 1 : 2, 10]] });
+const plateBoxes = (at, x, y, z, wx, wz) => [[1, 0, 1, 15, pressedPlates.has(posKey(wx, y, wz)) ? .5 : 1, 15]];
+defHi("plateStone", "Stone Pressure Plate", "stone", { kind: "shape", hard: .5, power: "src", floor: true, boxes: plateBoxes });
+defHi("plateLight", "Light Weighted Plate", "plateLight", { kind: "shape", hard: .5, power: "src", floor: true, boxes: plateBoxes });
+defHi("plateHeavy", "Heavy Weighted Plate", "ironBlock", { kind: "shape", hard: .5, power: "src", floor: true, boxes: plateBoxes });
+defHi("sparkBlock", "Block of Spark", "sparkBlock", { hard: 5, power: "src" });
+defHi("sensor", "Daylight Sensor", ["sensorTop", "planks", "sensorSide"], { kind: "shapeSolid", hard: .2, power: "src", boxes: () => [[0, 0, 0, 16, 6, 16]] });
+defHi("powerLampOff", "Power Lamp", "powerLampOff", { hard: .3, power: "use" });
+defHi("powerLampOn", "Power Lamp", "powerLampOn", { kind: "glow", hard: .3, light: 15, power: "use", creative: false, drop: "powerLampOff" });
+defHi("funnel", "Funnel", ["funnelTop", "funnel", "funnel"], { kind: "shapeSolid", hard: 3, power: "use", boxes: () => [[0, 10, 0, 16, 16, 16], [4, 4, 4, 12, 10, 12], [6, 0, 6, 10, 4, 10]] });
+const TOSSERS = new Set();
+for (const e of SIDES4) { const tl = e === "n" ? ["furnaceTop", "furnaceTop", "cobble"] : null; const d = defHi("tosser_" + e, "Tosser", "cobble", { hard: 3.5, power: "use", creative: e === "s", drop: "tosser_s", face: e }); TOSSERS.add(d.id); }
+B.tosser = B.tosser_s;
+defHi("trappedBox", "Trapped Box", ["boxTop", "boxTop", "trappedSide"], { hard: 2.5, power: "src" });
+defHi("gauge", "Fill Gauge", ["gaugeTop", "stone", "stone"], { kind: "shapeSolid", hard: .5, power: "src", boxes: () => [[0, 0, 0, 16, 2, 16]] });
+defHi("quartzBlock", "Quartz Block", "quartz", { hard: .8 });
+defHi("quartzPillar", "Quartz Pillar", ["quartzPillarTop", "quartzPillarTop", "quartzPillar"], { hard: .8 });
+defHi("quartzChiseled", "Carved Quartz", ["quartzPillarTop", "quartzPillarTop", "quartzChiseled"], { hard: .8 });
+for (const b of BLOCKS) if (b && b.power) POWER_NODE[b.id] = 1;
+for (const k of DOOR_IDS) POWER_NODE[k] = 1;
+// a tosser's front face shows its hole
+for (const e of SIDES4) { const d = BLOCKS[B["tosser_" + e]]; d.faceTile = TILE.tosserFront; }
+// which tool digs each new block fastest
+for (const k of ["stoneBricks", "mossyBricks", "ironBlock", "oreSpark", "sparkBlock", "quartzBlock", "quartzPillar", "quartzChiseled", "powerLampOff", "powerLampOn", "funnel", "tosser_n", "tosser_e", "tosser_s", "tosser_w", "gauge", "plateStone", "plateHeavy", "plateLight", "button", "leverOff", "leverOn"]) BLOCKS[B[k]].tkind = "pick";
+for (const k of ["stoneBricks", "mossyBricks", "sparkBlock", "quartzBlock", "quartzPillar", "quartzChiseled", "funnel", "tosser_n", "tosser_e", "tosser_s", "tosser_w"]) BLOCKS[B[k]].needTier = 1;
+BLOCKS[B.ironBlock].needTier = 2; BLOCKS[B.oreSpark].needTier = 3;
+for (const k of ["fence", "trappedBox", "sensor", ...SIDES4.map(e => "ladder_" + e)]) BLOCKS[B[k]].tkind = "axe";
+for (const id of DOOR_IDS) BLOCKS[id].tkind = "axe";
 Object.assign(BLOCKS[B.water], { fluid: "water", flow: 0 });
 const KIND = new Uint8Array(256);     // 0 air, 1 solid, 2 cutout, 3 water, 4 plant, 5 glow, 6 lava, 7 portal
 for (const b of BLOCKS) if (b) KIND[b.id] = { solid: 1, cutout: 2, water: 3, plant: 4, glow: 5, lava: 6, portal: 7, shape: 8, shapeSolid: 9 }[b.kind];
@@ -1157,6 +1224,7 @@ defItem("stew", "Mushroom Stew", itemCanvas(px => { for (let y = 8; y < 13; y++)
 defItem("homefinder", "Homefinder", blob(["#ffffff", "#d8d8dc", "#8a8a92"], (x, y) => { const d = Math.hypot(x - 7.5, y - 7.5); return d < 6.5 ? (d > 5.2 ? 3 : 2) : 0; }), { stack: 1 });
 // a little needle on the Homefinder's face
 { const g = BLOCKS[B.homefinder].pix.getContext("2d"); g.fillStyle = "#d23c3c"; g.fillRect(8, 4, 1, 4); g.fillRect(7, 5, 1, 2); g.fillStyle = "#3a3a42"; g.fillRect(7, 8, 1, 4); g.fillRect(8, 9, 1, 2); }
+defItem("sparkDust", "Spark Dust", blob(["#ff8a7a", "#e01a10", "#8a0a06"], (x, y) => { const r = (x * 7 + y * 13) % 11; return (x - 8) ** 2 + (y - 10) ** 2 * 1.6 < 30 && r > 1 ? (r > 8 ? 1 : r > 4 ? 2 : 3) : 0; }), { places: "sparkWire" });
 
 
 /* =====================================================================
@@ -1273,6 +1341,7 @@ function generateChunk(cx, cz) {
         else if (o < .02) id = B.gravel;
         else if (o < .0275 && y < 58) id = B.oreIron;
         else if (o < .0288 && y < 16) id = B.oreDiamond;
+        else if (o < .034 && y < 18) id = B.oreSpark;
       }
       d[cidx(x, y, z)] = id;
     }
@@ -1639,6 +1708,7 @@ function ensureData(cx, cz) {
   c = { cx, cz, data, top: new Int16Array(CS * CS), meshes: [], dirty: true, meshed: false, emit: [], crops: new Set(), blight: null };
   for (let z = 0; z < CS; z++) for (let x = 0; x < CS; x++) computeTop(c, x, z);
   for (let i = 0; i < data.length; i++) { const id = data[i]; if (LIGHT[id]) c.emit.push(i); if (id === B.wheatYoung) c.crops.add(i); }
+  noteChunk(c);
   chunks.set(k, c);
   return c;
 }
@@ -1687,6 +1757,7 @@ function setBlock(x, y, z, id, fromFluid) {
   const above = getBlock(x, y + 1, z);
   if (id === 0 && KIND[above] === 4) setBlock(x, y + 1, z, 0);
   if (id === 0 && old !== 0 && state !== "loading") popAttached(x, y, z);
+  noteNode(x, y, z, id);
   if (id === 0 && (above === B.sand || above === B.gravel || above === B.ashsand)) { setBlock(x, y + 1, z, 0); fallingSand(x, y + 1, z, above); }
   // a portal falls apart when its frame is broken
   if ((old === B.obsidian || old === B.portal) && id !== B.portal && id !== B.obsidian) breakPortal(x, y, z);
@@ -1891,7 +1962,7 @@ function meshChunk(c) {
     const id = reg[ri(x, y, z)];
     if (!id) continue;
     const kind = KIND[id], wx = ox + x, wz = oz + z, def = BLOCKS[id];
-    if (kind === 8 || kind === 9) { emitBoxes(def.bright ? glow : opaque, def, def.boxes(at, x, y, z), x, y, z, wx, wz, at, skyAt(x, y, z), blAt(x, y, z)); continue; }
+    if (kind === 8 || kind === 9) { emitBoxes(def.bright || (def.lit && def.lit(wx, y, wz)) ? glow : opaque, def, def.boxes(at, x, y, z, wx, wz), x, y, z, wx, wz, at, skyAt(x, y, z), blAt(x, y, z)); continue; }
     if (kind === 4) {   // crossed sprite plants
       const bk = opaque, t = def.tiles[2], s = skyAt(x, y, z) * 255, bl = blAt(x, y, z) * 255;
       const quads = [[[.15, .15], [.85, .85]], [[.85, .15], [.15, .85]]];
@@ -1919,7 +1990,7 @@ function meshChunk(c) {
       if (liquid && f.n[1] === 1 && FLUID[nb] === FLUID[id]) continue;
       if (kind === 3 && KIND[nb] !== 0 && KIND[nb] !== 4 && KIND[nb] !== 7 && f.n[1] !== 1) continue;
       if (kind === 7 && KIND[nb] === 7) continue;
-      const t = def.tiles[f.side];
+      const t = def.faceTile && f.n[1] === 0 && f.n[0] === ATTACH_DIR[def.face][0] && f.n[2] === ATTACH_DIR[def.face][2] ? def.faceTile : def.tiles[f.side];
       const base = bk.pos.length / 3, aos = [];
       for (const c4 of f.c) {
         let ao = 3, s = skyAt(nx, ny, nz), bl = blAt(nx, ny, nz), cnt = 1;
@@ -2772,7 +2843,7 @@ function breakInfo(id) {
 function breakBlock(h, info) {
   const id = h.id;
   const pt = shapePartner(h.x, h.y, h.z, id); if (pt) { setBlock(pt[0], pt[1], pt[2], 0); netEdit(pt[0], pt[1], pt[2], 0); }
-  if (id === B.box) spillBox(h.x, h.y, h.z);
+  if (id === B.box || id === B.trappedBox || id === B.funnel || TOSSERS.has(id)) spillBox(h.x, h.y, h.z);
   if (id === B.furnace) spillFurnace(h.x, h.y, h.z);
   setBlock(h.x, h.y, h.z, 0); netEdit(h.x, h.y, h.z, 0);
   const pos = [h.x + .5, h.y + .5, h.z + .5];
@@ -2783,7 +2854,7 @@ function breakBlock(h, info) {
     if (!info || info.drop) {
       let dr = dropOf(id);
       if (id === B.gravel && Math.random() < .12) dr = B.flint;
-      if (dr) dropAt(h.x, h.y, h.z, dr, id === B.glowcluster ? 2 + (Math.random() * 3 | 0) : 1);
+      if (dr) dropAt(h.x, h.y, h.z, dr, id === B.glowcluster ? 2 + (Math.random() * 3 | 0) : id === B.oreSpark ? 4 + (Math.random() * 2 | 0) : 1);
       if (id === B.wheat) dropAt(h.x, h.y, h.z, B.seeds, 1 + (Math.random() * 3 | 0));
       if (id === B.tallgrass && Math.random() < .14) dropAt(h.x, h.y, h.z, B.seeds, 1);
       if (BLOCKS[id].xp) dropXP(h.x + .5, h.y + .5, h.z + .5, BLOCKS[id].xp + (Math.random() * 2 | 0));
@@ -2811,13 +2882,15 @@ function placeBlock() {
   const h = target; if (!h) return;
   const st = slots[selSlot]; if (!st) return;
   let id = st.id;
-  if (BLOCKS[id].isItem) return;
+  if (BLOCKS[id].isItem) { if (!BLOCKS[id].places) return; id = B[BLOCKS[id].places]; }
   let x = h.x + h.n[0], y = h.y + h.n[1], z = h.z + h.n[2];
   if (KIND[h.id] === 4) { x = h.x; y = h.y; z = h.z; }   // replace grass tufts
   if (id === B.torch || LADDERS.has(id)) {
     if (KIND[h.id] === 4 || !isOpaque(h.id) || h.n[1] === -1 || (LADDERS.has(id) && h.n[1] !== 0)) return;
     if (h.n[1] === 0) id = B[(id === B.torch ? "torch_" : "ladder_") + NORMAL_TO_SIDE(h.n)];
   }
+  if (BLOCKS[id].floor && (h.n[1] !== 1 || !isOpaque(h.id))) return;
+  if (TOSSERS.has(id)) { const [ax, sg] = facingAxis(); id = B["tosser_" + (ax === "x" ? (sg > 0 ? "w" : "e") : (sg > 0 ? "n" : "s"))]; }
   const cur = getBlock(x, y, z);
   if (cur && !isFluid(cur) && KIND[cur] !== 4) return;
   if (y < 0 || y >= H) return;
@@ -2837,7 +2910,7 @@ const NORMAL_TO_SIDE = n => n[2] === 1 ? "n" : n[2] === -1 ? "s" : n[0] === 1 ? 
 // torches, ladders and wall torches fall off when the block holding them goes away
 function popAttached(x, y, z) {
   const pop = (a, b, c) => { const id = getBlock(a, b, c); setBlock(a, b, c, 0); netEdit(a, b, c, 0); dropAt(a, b, c, dropOf(id), 1); };
-  if (getBlock(x, y + 1, z) === B.torch) pop(x, y + 1, z);
+  { const up = getBlock(x, y + 1, z); if (up === B.torch || (BLOCKS[up] && BLOCKS[up].floor)) pop(x, y + 1, z); }
   for (const e of SIDES4) {
     const d = ATTACH_DIR[e], nx = x - d[0], nz = z - d[2], id = getBlock(nx, y, nz);
     if (ATTACHED[id] === e) pop(nx, y, nz);
@@ -2965,6 +3038,144 @@ function updateCoords(dt) {
   if (coordT <= 0) { coordT = .5; coordBiome = dim ? "Emberlands" : BIOME_NAMES[terrainAt(Math.floor(P.pos.x), Math.floor(P.pos.z)).biome] || ""; }
   el.textContent = `X ${Math.floor(P.pos.x)}   Y ${Math.floor(P.pos.y)}   Z ${Math.floor(P.pos.z)}   ${coordBiome}`;
 }
+/* =====================================================================
+   POWER: Spark Wire carries power from levers, buttons, plates, sensors and Blocks of Spark
+   to Power Lamps, doors, Tossers and Funnels. Power fades by 1 for every wire it crosses.
+   ===================================================================== */
+const PN = new Map();   // every power block we know about: key -> [x, y, z]
+let powerT = 0, funnelT = 0;
+const prevOn = new Map();
+function noteNode(x, y, z, id) { if (POWER_NODE[id]) PN.set(posKey(x, y, z), [x, y, z]); }
+function noteChunk(c) {
+  const ox = c.cx * CS, oz = c.cz * CS, d = c.data;
+  for (let i = 0; i < d.length; i++) if (POWER_NODE[d[i]]) { const x = i % CS, z = ((i / CS) | 0) % CS, y = (i / (CS * CS)) | 0; PN.set(posKey(ox + x, y, oz + z), [ox + x, y, oz + z]); }
+}
+const NB6 = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
+const WIRE_NB = [[1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1], [1, 1, 0], [-1, 1, 0], [0, 1, 1], [0, 1, -1], [1, -1, 0], [-1, -1, 0], [0, -1, 1], [0, -1, -1]];
+const CONTAINERS = () => [B.box, B.trappedBox, B.funnel, ...TOSSERS];
+function containerAt(x, y, z) {
+  const id = getBlock(x, y, z);
+  if (id === B.furnace) { const k = posKey(x, y, z); if (!furnaces[k]) furnaces[k] = { s: [null, null, null], burn: 0, burnMax: 1, prog: 0 }; return { furnace: furnaces[k], k }; }
+  if (CONTAINERS().includes(id)) { const k = posKey(x, y, z); if (!boxes[k]) boxes[k] = Array(27).fill(null); return { arr: boxes[k], k }; }
+  return null;
+}
+function entitiesOn(x, y, z, items) {
+  const inside = (px, py, pz) => px >= x && px < x + 1 && pz >= z && pz < z + 1 && py >= y - .05 && py < y + .6;
+  let n = 0;
+  if (state !== "title" && inside(P.pos.x, P.pos.y, P.pos.z)) n++;
+  for (const c of critters) if (inside(c.pos.x, c.pos.y, c.pos.z)) n++;
+  for (const a of avatars.values()) if (inside(a.g.position.x, a.g.position.y, a.g.position.z)) n++;
+  if (items) for (const o of drops) if (inside(o.x, o.y, o.z)) n += o.n;
+  return n;
+}
+function sourceLevel(id, x, y, z, k) {
+  if (id === B.leverOn || id === B.sparkBlock) return 15;
+  if (id === B.button) return (buttonUntil.get(k) || 0) > performance.now() ? 15 : 0;
+  if (id === B.plateStone || id === B.plateLight || id === B.plateHeavy) {
+    const n = entitiesOn(x, y, z, id !== B.plateStone);
+    const on = n > 0;
+    if (on !== pressedPlates.has(k)) { if (on) pressedPlates.add(k); else pressedPlates.delete(k); dirtyAt(x, z); sfx.tone(on ? 500 : 400, on ? 300 : 260, .06, .08, "square", [x + .5, y, z + .5]); }
+    return !on ? 0 : id === B.plateStone ? 15 : id === B.plateLight ? Math.min(15, n) : Math.min(15, Math.ceil(n / 10));
+  }
+  if (id === B.sensor) { if (dim !== 0 || topAt(x, z) > y) return 0; return Math.round(15 * clamp((curDay - .08) / .8, 0, 1)); }
+  if (id === B.trappedBox) return state === "inv" && invMode === "box" && openBoxKey === k ? 15 : 0;
+  if (id === B.gauge) {
+    let best = 0;
+    for (const [dx, dy, dz] of NB6) {
+      const c = containerAt(x + dx, y + dy, z + dz); if (!c) continue;
+      const arr = c.arr || c.furnace.s; let f = 0, any = false;
+      for (const s of arr) if (s) { f += s.n / maxStack(s.id); any = true; }
+      if (any) best = Math.max(best, 1 + Math.floor(14 * f / arr.length));
+    }
+    return best;
+  }
+  return 0;
+}
+function dirtyAt(x, z) { const c = getChunk(Math.floor(x / CS), Math.floor(z / CS)); if (c) c.dirty = true; }
+function updatePower(dt) {
+  powerT -= dt; funnelT -= dt;
+  if (powerT > 0 || !PN.size) return;
+  powerT = .1;
+  const src = new Map(), wires = new Map(), users = [];
+  for (const [k, pos] of PN) {
+    const [x, y, z] = pos, id = getBlock(x, y, z), def = BLOCKS[id];
+    if (!POWER_NODE[id]) { PN.delete(k); if (wireLvl.has(k)) wireLvl.delete(k); continue; }
+    if (id === B.sparkWire) wires.set(k, pos);
+    else if (def.power === "src") { const L = sourceLevel(id, x, y, z, k); if (L > 0) src.set(k, L); }
+    else users.push([x, y, z, id, k]);
+  }
+  // spread power along the wires
+  const lvl = new Map(), q = [];
+  for (const [k, [x, y, z]] of wires) {
+    let best = 0;
+    for (const [dx, dy, dz] of NB6) { const s = src.get(posKey(x + dx, y + dy, z + dz)); if (s > best) best = s; }
+    if (best) { lvl.set(k, best); q.push(k); }
+  }
+  for (let qi = 0; qi < q.length; qi++) {
+    const k = q[qi], [x, y, z] = wires.get(k), L = lvl.get(k) - 1;
+    if (L <= 0) continue;
+    for (const [dx, dy, dz] of WIRE_NB) { const nk = posKey(x + dx, y + dy, z + dz); if (wires.has(nk) && (lvl.get(nk) || 0) < L) { lvl.set(nk, L); q.push(nk); } }
+  }
+  for (const [k, [x, , z]] of wires) { const a = (wireLvl.get(k) || 0) > 0, b = (lvl.get(k) || 0) > 0; if (a !== b) dirtyAt(x, z); }
+  wireLvl.clear(); for (const [k, v] of lvl) wireLvl.set(k, v);
+  // switch things on and off (the host decides for everyone)
+  const boss = net.role !== "guest";
+  const powered = (x, y, z) => NB6.some(([dx, dy, dz]) => { const nk = posKey(x + dx, y + dy, z + dz); return src.has(nk) || (lvl.get(nk) || 0) > 0; });
+  const doorDone = new Set();
+  for (const [x, y, z, id, k] of users) {
+    if (DOOR_IDS.has(id)) {
+      const by = DOOR_IDS.has(getBlock(x, y - 1, z)) ? y - 1 : y, bk = posKey(x, by, z);
+      if (doorDone.has(bk)) continue; doorDone.add(bk);
+      const on = powered(x, by, z) || powered(x, by + 1, z);
+      if (prevOn.has(bk) && prevOn.get(bk) !== on && boss) { const open = KIND[getBlock(x, by, z)] === 8; if (open !== on) toggleDoor(x, by, z); }
+      prevOn.set(bk, on); continue;
+    }
+    const on = powered(x, y, z), was = prevOn.get(k);
+    prevOn.set(k, on);
+    if (!boss) continue;
+    if (id === B.powerLampOff && on) { setBlock(x, y, z, B.powerLampOn); netEdit(x, y, z, B.powerLampOn); }
+    else if (id === B.powerLampOn && !on) { setBlock(x, y, z, B.powerLampOff); netEdit(x, y, z, B.powerLampOff); }
+    else if (TOSSERS.has(id) && on && was === false) toss(x, y, z, id);
+  }
+  if (funnelT <= 0) { funnelT = .4; if (boss) for (const [x, y, z, id, k] of users) if (id === B.funnel && !prevOn.get(k)) funnelStep(x, y, z, k); }
+}
+function toss(x, y, z, id) {
+  const c = containerAt(x, y, z); if (!c) return;
+  const full = c.arr.map((s, i) => s ? i : -1).filter(i => i >= 0); if (!full.length) { sfx.tone(300, 200, .05, .06, "square", [x + .5, y + .5, z + .5]); return; }
+  const i = full[Math.random() * full.length | 0], s = c.arr[i], d = ATTACH_DIR[BLOCKS[id].face];
+  const into = containerAt(x + d[0], y, z + d[2]);
+  if (into && into.arr) { if (stashInto(into.arr, s.id, 1, s.d, 0, 27, s.e)) return; netSend({ t: "box", k: into.k, s: into.arr }); }
+  else spawnDrop(x + .5 + d[0] * .7, y + .45, z + .5 + d[2] * .7, s.id, 1, s.d, s.e, [d[0] * 4 + (Math.random() - .5), 1.5, d[2] * 4 + (Math.random() - .5)], .3);
+  s.n--; if (s.n <= 0) c.arr[i] = null;
+  netSend({ t: "box", k: c.k, s: c.arr });
+  sfx.tone(700, 400, .06, .08, "square", [x + .5, y + .5, z + .5]); puff(x + .5 + d[0] * .6, y + .5, z + .5 + d[2] * .6, "smoke", 3);
+  if (state === "inv") renderInv();
+}
+function funnelStep(x, y, z, k) {
+  const me = containerAt(x, y, z); if (!me) return;
+  let moved = false;
+  // pull one item from whatever is above, or pick up items lying on top
+  const up = containerAt(x, y + 1, z);
+  if (up) {
+    const arr = up.arr || [up.furnace.s[2]];
+    for (let i = 0; i < arr.length; i++) { const s = arr[i]; if (!s) continue; if (!stashInto(me.arr, s.id, 1, s.d, 0, 27, s.e)) { s.n--; if (s.n <= 0) { if (up.arr) up.arr[i] = null; else up.furnace.s[2] = null; } moved = true; if (up.arr) netSend({ t: "box", k: up.k, s: up.arr }); } break; }
+  } else {
+    for (let i = drops.length - 1; i >= 0; i--) { const o = drops[i]; if (o.x >= x && o.x < x + 1 && o.z >= z && o.z < z + 1 && o.y >= y + .5 && o.y < y + 2) { const left = stashInto(me.arr, o.id, o.n, o.d, 0, 27, o.e); if (left < o.n) { moved = true; if (left) { o.n = left; syncDropCopies(o); } else removeDrop(i); } } }
+  }
+  // push one item into whatever is below
+  const dn = containerAt(x, y - 1, z);
+  if (dn) for (let i = 0; i < 27; i++) {
+    const s = me.arr[i]; if (!s) continue;
+    let left;
+    if (dn.furnace) { const key = BLOCKS[s.id].key, slot = SMELT[key] ? 0 : FUEL[key] ? 1 : -1; if (slot < 0) continue; left = stashInto(dn.furnace.s, s.id, 1, s.d, slot, slot + 1, s.e); }
+    else left = stashInto(dn.arr, s.id, 1, s.d, 0, 27, s.e);
+    if (!left) { s.n--; if (s.n <= 0) me.arr[i] = null; moved = true; if (dn.arr) netSend({ t: "box", k: dn.k, s: dn.arr }); }
+    break;
+  }
+  if (moved) { netSend({ t: "box", k, s: me.arr }); if (state === "inv") renderInv(); }
+}
+function pressButton(x, y, z) { const k = posKey(x, y, z); buttonUntil.set(k, performance.now() + 1000); dirtyAt(x, z); setTimeout(() => dirtyAt(x, z), 1050); sfx.tone(800, 600, .05, .1, "square", [x + .5, y, z + .5]); powerT = 0; }
+function flipLever(x, y, z) { const id = getBlock(x, y, z), nid = id === B.leverOn ? B.leverOff : B.leverOn; setBlock(x, y, z, nid); netEdit(x, y, z, nid); sfx.tone(nid === B.leverOn ? 600 : 450, nid === B.leverOn ? 700 : 350, .06, .12, "square", [x + .5, y, z + .5]); powerT = 0; }
 function useUp(n = 1) { const st = slots[selSlot]; if (!st || !survival()) return; st.n -= n; if (st.n <= 0) slots[selSlot] = null; renderHotbar(); }
 function swapHeld(id) { if (!survival()) return; const st = slots[selSlot]; if (st.n > 1) { st.n--; giveItem(id, 1); } else slots[selSlot] = mk(id, 1); renderHotbar(); }
 function useAction() {
@@ -2980,8 +3191,11 @@ function useAction() {
   if (target && !sneak) {
     if (DOOR_IDS.has(target.id)) { toggleDoor(target.x, target.y, target.z); handSwing = 1; return; }
     if (BED_IDS.has(target.id)) { useBed(target.x, target.y, target.z); return; }
+    if (target.id === B.leverOn || target.id === B.leverOff) { flipLever(target.x, target.y, target.z); handSwing = 1; return; }
+    if (target.id === B.button) { pressButton(target.x, target.y, target.z); handSwing = 1; return; }
+    if (target.id === B.trappedBox || target.id === B.funnel || TOSSERS.has(target.id)) { const k = posKey(target.x, target.y, target.z); if (!boxes[k]) boxes[k] = Array(27).fill(null); boxTitle = BLOCKS[target.id].name; openInv("box", k); return; }
     if (target.id === B.bench) { openInv("bench"); return; }
-    if (target.id === B.box) { const k = posKey(target.x, target.y, target.z); if (!boxes[k]) boxes[k] = villageLoot(target.x, target.y, target.z) || Array(27).fill(null); openInv("box", k); return; }
+    if (target.id === B.box) { boxTitle = "Storage Box"; const k = posKey(target.x, target.y, target.z); if (!boxes[k]) boxes[k] = villageLoot(target.x, target.y, target.z) || Array(27).fill(null); openInv("box", k); return; }
     if (target.id === B.furnace) { const k = posKey(target.x, target.y, target.z); if (!furnaces[k]) furnaces[k] = { s: [null, null, null], burn: 0, burnMax: 1, prog: 0 }; openInv("furnace", k); return; }
     if (target.id === B.enchanter) { openInv("enchant"); return; }
   }
@@ -3813,6 +4027,7 @@ function equipArmor(i, arr = slots) {
   return true;
 }
 
+let boxTitle = "Storage Box";
 let invMode = "bag", craftW = 2, craft = Array(9).fill(null), cursor = null, openBoxKey = null, invTab = "bag", bookOpen = false, bookSel = 0, bookCan = false;
 let enchSlots = [null, null], tradeMob = null;
 function openInv(kind = "bag", boxKey = null) {
@@ -3945,6 +4160,25 @@ RECIPES.push(
   { out: "ironBlock", n: 1, shape: ["iii", "iii", "iii"], key: { i: "ironBar" }, tip: "Stack four Blocks of Iron in a T and put a Lamp on top to build an Iron Guardian!" },
   { out: "ironBar", n: 9, items: ["ironBlock"] },
 );
+// ---- power update recipes ----
+RECIPES.push(
+  { out: "leverOff", n: 1, shape: ["s", "c"], key: { s: "stick", c: "cobble" }, tip: "Flip a Lever to turn power on or off. Put Spark Wire next to it to carry the power." },
+  { out: "button", n: 1, items: ["stone"], tip: "A Button gives power for one second when you press it." },
+  { out: "plateStone", n: 1, shape: ["ss"], key: { s: "stone" }, tip: "A Pressure Plate gives power while someone stands on it." },
+  { out: "plateLight", n: 1, shape: ["gg"], key: { g: "sunstone" }, tip: "Weighted plates give more power the more things are on them, even dropped items." },
+  { out: "plateHeavy", n: 1, shape: ["ii"], key: { i: "ironBar" } },
+  { out: "sparkBlock", n: 1, shape: ["ddd", "ddd", "ddd"], key: { d: "sparkDust" }, tip: "A Block of Spark is always on." },
+  { out: "sparkDust", n: 9, items: ["sparkBlock"] },
+  { out: "powerLampOff", n: 1, shape: [".d.", "dld", ".d."], key: { d: "sparkDust", l: "lamp" }, tip: "A Power Lamp lights up when it gets power." },
+  { out: "sensor", n: 1, shape: ["ggg", "qqq", "ppp"], key: { g: "glass", q: "emberQuartz", p: "planks" }, tip: "A Daylight Sensor gives more power the brighter the sky is." },
+  { out: "funnel", n: 1, shape: ["i.i", "ibi", ".i."], key: { i: "ironBar", b: "box" }, tip: "A Funnel pulls items from above (or items dropped on it) and pushes them into the box or furnace below. Power stops it." },
+  { out: "tosser", n: 1, shape: ["ccc", "c.c", "cdc"], key: { c: "cobble", d: "sparkDust" }, tip: "Each time a Tosser gets power it throws out one item, or pushes it into a box in front of it." },
+  { out: "trappedBox", n: 1, items: ["box", "sparkDust"], tip: "A Trapped Box gives off power while someone has it open." },
+  { out: "gauge", n: 1, shape: [".d.", "dqd", "sss"], key: { d: "sparkDust", q: "emberQuartz", s: "stone" }, tip: "A Fill Gauge next to a box, funnel, tosser or furnace gives more power the fuller it is." },
+  { out: "quartzBlock", n: 1, shape: ["qq", "qq"], key: { q: "emberQuartz" } },
+  { out: "quartzPillar", n: 2, shape: ["q", "q"], key: { q: "quartzBlock" } },
+  { out: "quartzChiseled", n: 1, items: ["quartzBlock", "emberQuartz"] },
+);
 const SMELT = { rawIron: "ironBar", oreIron: "ironBar", sand: "glass", cobble: "stone", rawMeat: "cookedMeat", log: "coal", paleLog: "coal", clay: "brick", cactus: "clothGreen", oreDark: "coal", oreDiamond: "diamond", oreEmber: "emberQuartz", cinder: "emberBrick", wheatItem: "bread" };
 const FUEL = { coal: 32, log: 6, paleLog: 6, planks: 6, stick: 2, bench: 6, box: 6, lavaBucket: 400, hay: 8, bookshelf: 6, woodPick: 4, woodAxe: 4, woodShovel: 4, woodSword: 4 };
 const SMELT_T = 4;
@@ -4054,7 +4288,7 @@ function paletteClick(id, right, shift) {
 function renderInv() {
   const body = $("invBody"); body.textContent = "";
   const creative = mode === "creative";
-  $("invTitle").textContent = { bench: "Workbench", box: "Storage Box", furnace: "Furnace", enchant: "Enchanting Table", trade: tradeMob ? PROF[tradeMob.prof].name : "Trade" }[invMode] || (creative ? "Creative Bag" : "Your Bag");
+  $("invTitle").textContent = { bench: "Workbench", box: boxTitle, furnace: "Furnace", enchant: "Enchanting Table", trade: tradeMob ? PROF[tradeMob.prof].name : "Trade" }[invMode] || (creative ? "Creative Bag" : "Your Bag");
   const tabs = $("invTabs"); tabs.textContent = "";
   const btn = (label, cls, fn) => { const b = document.createElement("button"); b.className = "ibtn " + cls; b.textContent = label; b.onclick = fn; return b; };
   if (creative && invMode === "bag") for (const [k, label] of [["blocks", "All Blocks"], ["bag", "Crafting"]]) tabs.appendChild(btn(label, k === invTab ? "on" : "", () => { invTab = k; renderInv(); }));
@@ -4073,7 +4307,7 @@ function renderInv() {
     }
     s.appendChild(g);
   } else if (invMode === "box") {
-    const s = sec("Storage Box"), g = grid(9), arr = boxes[openBoxKey];
+    const s = sec(boxTitle), g = grid(9), arr = boxes[openBoxKey];
     for (let i = 0; i < 27; i++) g.appendChild(slotEl(arr, i));
     s.appendChild(g);
   } else if (invMode === "furnace") {
@@ -4412,7 +4646,7 @@ function findSpawn() {
 }
 function clearWorld() {
   for (const c of chunks.values()) for (const m of c.meshes) { scene.remove(m); m.geometry.dispose(); }
-  chunks.clear();
+  chunks.clear(); PN.clear(); wireLvl.clear(); prevOn.clear(); pressedPlates.clear();
   while (critters.length) removeCritter(critters.length - 1);
   for (const s of shots) scene.remove(s.m); shots.length = 0;
   orbs.length = 0; parts.length = 0; fluidQ.clear();
@@ -5012,6 +5246,7 @@ function frame(now) {
     if (showDebug) $("debug").textContent = `Blockhaven  ${fps} fps\nx ${P.pos.x.toFixed(1)}  y ${P.pos.y.toFixed(1)}  z ${P.pos.z.toFixed(1)}\nbiome ${dim ? "Emberlands" : BIOME_NAMES[terrainAt(Math.floor(P.pos.x), Math.floor(P.pos.z)).biome]}  chunks ${chunks.size}\nseed ${SEED}  mode ${mode}  ${dim ? "Emberlands" : "home world"}\nlight ${lightLevel(Math.floor(P.pos.x), Math.floor(P.pos.y + 1), Math.floor(P.pos.z))}  creatures ${critters.length}  water/lava moving ${fluidQ.size}`;
   }
   updateLocator(); updateCoords(dt);
+  if (state === "play" || state === "inv") updatePower(dt);
   renderShadows();
   renderer.render(scene, camera);
   requestAnimationFrame(frame);
