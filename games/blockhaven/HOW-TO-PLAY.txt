@@ -1,0 +1,116 @@
+BLOCKHAVEN - how to start it
+1. Open Terminal and run:   cd ~/Desktop/blockhaven && python3 -m http.server 8000
+2. Open your browser to:     http://localhost:8000
+(Leave the Terminal window open while you play.)
+
+GETTING STARTED (Survival)
+- Hold break on a tree trunk to get Logs.
+- Open your bag (E, the BAG button, or Y on a controller) and press "Recipes".
+- Logs -> Planks.  4 Planks in a square -> Workbench.
+- Place the Workbench and use it (right-click, the place button, or LT) to get the 3x3 grid.
+- Make a Wooden Pickaxe so stone and ores drop something. Every recipe has an Insta-craft button.
+
+WORLDS: keep up to 3. Play / Delete / Create from the Play screen. They save by themselves.
+
+FRIENDS: open a world, pause, press "Invite Friends" and share the 5-letter code.
+Friends press "Play with Friends" and type it in. Needs the internet.
+
+CONTROLLER: pair it with Bluetooth first, then press any button in the game.
+Left stick move, right stick look, A jump (double-tap to fly in Creative), B sneak,
+RT break, LT place/use, LB/RB hotbar, Y bag, Start pause. In menus the left stick moves
+a pointer: A click, X split, Y quick-move, B back.
+
+NEW IN THIS VERSION
+- Hunger bar: eat by holding USE with food (apples, meat, bread). Cook raw meat in a Furnace.
+- Breath bar shows underwater. Water and lava flow. Lava + water makes stone or obsidian.
+- Armor (hide, iron, diamond): open your bag and put it in the armor slots, or use it from your hand.
+- Mining shows cracks the whole time. Harder blocks take longer. Stone needs a pickaxe;
+  iron ore needs stone or better; diamond needs iron or better; obsidian needs diamond.
+- Furnace: smelt raw iron into iron bars. Fuel is logs, planks or coal.
+- Enchanter: spend XP levels to enchant tools, weapons and armor.
+- Villages: trade with townsfolk (USE on them) for coins and goods.
+- Monsters come out at night: Shambler, Rattler, Skitter, Ember Wisp. Turn them off in Settings.
+- Emberlands: build a 4 wide x 5 tall obsidian frame, then light it with a Fire Starter.
+  Step in to travel. Single player only.
+- Shovel + USE on grass makes farmland (sneak for a path). Plant seeds and grow wheat.
+
+DROPPED ITEMS, CAVES AND BIOMES
+- Things you mine or monsters leave behind now drop on the ground as little spinning
+  items. Walk over them to pick them up. They float in water and burn up in lava.
+- Press Q to throw one of what you are holding (Ctrl+Q throws the whole stack).
+- Broken chests and furnaces spill their stuff on the ground.
+- 20 places to explore: Meadow, Forest, Dark Forest, Pale Forest, Blossom Grove,
+  Pine Forest, Snowy Pines, Snowfields, Ice Spires, Jungle, Savanna, Bog, Desert,
+  Red Mesa, Mushroom Shore, Mountain Peaks, Beach, Snowy Beach, Ocean, Frozen Ocean.
+  Press F3 to see which one you are in.
+- Caves are much bigger: winding tunnels, giant caverns, deep canyons, mossy glades,
+  mushrooms, glowing crystals, underground lakes and lava at the very bottom.
+
+BETTER GRAPHICS
+- Options > Graphics now has Best, Fancy and Fast.
+  Best: real sun shadows from trees, cliffs and builds, warm sunlit sides and cool
+  shaded sides, thick 3D clouds and a warm haze toward the sun.
+  Fancy: everything except the shadows. Fast: the plain look for slower computers.
+- The bag, chests and hotbar have a new look: sharper item pictures, darker slots
+  that light up when you point at them, and the item name pops up next to the pointer.
+
+DOORS, BEDS AND MORE (part 1 of the big content update)
+- Doors: 6 planks in a 2x3 makes 3 doors. Use a door to open or close it.
+  Monsters can't get through a closed door.
+- Beds: 3 white cloth on top of 3 planks. Use a bed at night to sleep until
+  morning. Using a bed any time makes it the place you wake up.
+- Torches (coal on a stick) go on the ground or on walls and keep monsters away.
+- Ladders (7 sticks in an H): put one on a wall and walk into it to climb.
+  Hold Shift to stay still on a ladder.
+- Fences (planks and sticks) join up with each other.
+- Bow (3 sticks and 3 silk thread) and Arrows (flint on a stick). Hold use to pull
+  back, let go to shoot. A longer pull shoots farther and hits harder.
+- Shears (2 iron bars): cut leaves fast, and use them on a fluffle for white cloth.
+- Sun Apple (an apple ringed by 8 sunstone) heals 4 hearts.
+- Bowl (3 planks) and Mushroom Stew (bowl, red mushroom, brown mushroom).
+- Homefinder (4 iron bars around glow dust): hold it to see which way home is.
+- Stone Bricks (4 stone) and Mossy Stone Bricks.
+- Locator bar: when friends are in your world, a bar at the top shows which way
+  they are and how far. Turn toward a dot to face that friend.
+- New settings: field of view, brightness, volume, view bobbing, show where I am
+  (coordinates and biome), flip up and down look, clouds, and screen buttons size.
+
+WORLD TYPES, VILLAGES AND IRON GUARDIANS (part 2)
+- When you make a new world, pick a World type: Normal, Flat, Islands,
+  Big Mountains, or One Biome (then pick which biome).
+- Villages now have houses with real doors, beds and torches, lamp posts along
+  the roads, fenced farms, a smithy with a lava forge and a chest of loot, and a
+  stone lookout tower with a ladder up to the roof.
+- Every village has an Iron Guardian. It walks around and fights monsters.
+  Don't hit it, or it will hit back hard!
+- Build your own: 9 iron bars make a Block of Iron. Stack 4 Blocks of Iron in a T
+  (2 tall in the middle with one on each side at the top) and put a Lamp on top.
+
+THE POWER UPDATE (part 3)
+- Spark Ore is deep underground (below layer 18). Mine it with an iron pickaxe
+  or better to get Spark Dust. Place Spark Dust on the floor to lay Spark Wire.
+  Wire carries power up to 15 blocks and joins up with wire next to it, one step
+  up, or one step down.
+- Things that make power:
+  - Lever (stick on cobblestone): use it to flip it on or off.
+  - Button (1 stone): gives power for one second when you use it.
+  - Pressure Plate (2 stone side by side): on while someone stands on it.
+  - Light Weighted Plate (2 sunstone) and Heavy Weighted Plate (2 iron bars):
+    more things on them, even dropped items, means more power.
+  - Block of Spark (9 spark dust): always on. Turns back into 9 dust.
+  - Daylight Sensor (3 glass, 3 ember quartz, 3 planks): more power when the
+    sky is brighter. It needs open sky above it.
+  - Trapped Box (a box and spark dust): on while someone has it open.
+  - Fill Gauge (spark dust around ember quartz, 3 stone under): put it next to a
+    box, funnel, tosser or furnace. The fuller that is, the more power.
+- Things that use power:
+  - Power Lamp (4 spark dust around a lamp): lights up when powered.
+  - Doors open when powered and close when the power stops.
+  - Tosser (7 cobblestone with spark dust in the bottom middle): every time it
+    gets power it throws out one item, or pushes it into a box in front of it.
+    It faces you when you place it.
+  - Funnel (5 iron bars around a box): pulls items from the box above it, or
+    picks up items dropped on top, and pushes them into the box or furnace below
+    it. Power stops a funnel.
+- Quartz Block (4 ember quartz), Quartz Pillar (2 quartz blocks stacked makes 2),
+  and Carved Quartz (a quartz block and ember quartz).
