@@ -19,3 +19,17 @@ CONTROLLER: pair it with Bluetooth first, then press any button in the game.
 Left stick move, right stick look, A jump (double-tap to fly in Creative), B sneak,
 RT break, LT place/use, LB/RB hotbar, Y bag, Start pause. In menus the left stick moves
 a pointer: A click, X split, Y quick-move, B back.
+
+NEW IN THIS VERSION
+- Hunger bar: eat by holding USE with food (apples, meat, bread). Cook raw meat in a Furnace.
+- Breath bar shows underwater. Water and lava flow. Lava + water makes stone or obsidian.
+- Armor (hide, iron, diamond): open your bag and put it in the armor slots, or use it from your hand.
+- Mining shows cracks the whole time. Harder blocks take longer. Stone needs a pickaxe;
+  iron ore needs stone or better; diamond needs iron or better; obsidian needs diamond.
+- Furnace: smelt raw iron into iron bars. Fuel is logs, planks or coal.
+- Enchanter: spend XP levels to enchant tools, weapons and armor.
+- Villages: trade with townsfolk (USE on them) for coins and goods.
+- Monsters come out at night: Shambler, Rattler, Skitter, Ember Wisp. Turn them off in Settings.
+- Emberlands: build a 4 wide x 5 tall obsidian frame, then light it with a Fire Starter.
+  Step in to travel. Single player only.
+- Shovel + USE on grass makes farmland (sneak for a path). Plant seeds and grow wheat.
