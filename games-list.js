@@ -85,4 +85,11 @@ const GAMES = [
     thumbnail: "games/canyon-comet/thumb.svg",
     color: "#ff7a2a",
   },
+  {
+    title: "Blockhaven",
+    maker: "Cousin Crew",
+    folder: "games/blockhaven",
+    thumbnail: "games/blockhaven/thumb.svg",
+    color: "#5aa53c",
+  },
 ];
