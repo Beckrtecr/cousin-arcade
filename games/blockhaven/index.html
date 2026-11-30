@@ -177,6 +177,8 @@
   #tBreak { right: 20px; bottom: 175px; } #tPlace { right: 90px; bottom: 175px; }
   #tFly { right: 20px; top: calc(12px + env(safe-area-inset-top, 0px)); width: 54px; height: 40px; font-size: 14px; } #tInv { right: 82px; top: calc(12px + env(safe-area-inset-top, 0px)); width: 54px; height: 40px; font-size: 14px; }
   #tPause { right: 144px; top: calc(12px + env(safe-area-inset-top, 0px)); width: 54px; height: 40px; font-size: 14px; }
+  #netNote { position: fixed; z-index: 12; left: 50%; top: calc(56px + env(safe-area-inset-top, 0px)); transform: translateX(-50%); padding: 8px 14px; border-radius: 8px; background: rgba(120, 30, 20, .85); border: 2px solid rgba(255,255,255,.35); color: #fff; font-weight: bold; font-size: 15px; text-align: center; max-width: 92vw; pointer-events: none; }
+  #netNote[hidden] { display: none; }
   #loading { position: fixed; inset: 0; z-index: 9; display: flex; align-items: center; justify-content: center; background: #3a2a1c; font-weight: bold; font-size: 22px; text-shadow: 2px 2px 0 #000; }
   #loading[hidden] { display: none; }
   /* ---------- nicer bag, chest and hotbar look ---------- */
@@ -275,6 +277,7 @@
   <div id="rotHint">Turn your phone sideways for a bigger view</div>
 </div>
 
+<div id="netNote" hidden></div>
 <div id="loading" hidden>Building the world…</div>
 
 <div class="screen" id="title">
@@ -371,6 +374,7 @@
     <div class="code" id="inviteCode">…</div>
     <div class="small" id="inviteStatus"></div>
     <div class="small" id="inviteList"></div>
+    <button class="mbtn" id="inviteRetry" hidden>Try again</button>
     <button class="mbtn go" data-back id="inviteBack">Back</button>
   </div>
 </div>
@@ -2726,7 +2730,7 @@ function hurt(n, from, why) {
   const h = $("hurt"); h.style.opacity = 1; setTimeout(() => h.style.opacity = 0, 200);
   if (P.health <= 0) {
     state = "dead"; document.exitPointerLock && document.exitPointerLock(); $("dead").hidden = false;
-    const msgs = { fell: "You fell too far!", lava: "Lava is too hot to swim in!", drowned: "You ran out of breath!", burned: "You got too toasty!", starved: "You were too hungry! Eat some food next time.", void: "You fell out of the world!", mob: "A monster got you!" };
+    const msgs = { fell: "You fell too far!", lava: "Lava is too hot to swim in!", drowned: "You ran out of breath!", burned: "You got too toasty!", starved: "You were too hungry! Eat some food next time.", void: "You fell out of the world!", friend: (ffBy || "A friend") + " knocked you out!", mob: "A monster got you!" };
     $("deadMsg").textContent = (msgs[why] || "Ouch!") + " You keep your stuff.";
   }
 }
@@ -3758,7 +3762,38 @@ function killMob(c) {
   if (c.home) {}   // villagers can't be hurt, so this never happens
   removeCritter(i);
 }
+function friendAtCrosshair(maxD) {
+  const o = camera.position, d = new T.Vector3(0, 0, -1).applyQuaternion(camera.quaternion), ray = new T.Ray(o.clone(), d), tmp = new T.Vector3();
+  let best = null, bd = maxD;
+  for (const [id, a] of avatars) {
+    const q = a.g.position, bx = new T.Box3(new T.Vector3(q.x - .4, q.y, q.z - .4), new T.Vector3(q.x + .4, q.y + 1.9, q.z + .4));
+    const hit = ray.intersectBox(bx, tmp);
+    if (hit) { const dd = hit.distanceTo(o); if (dd < bd) { bd = dd; best = { id, a, d: dd }; } }
+  }
+  return best;
+}
+let ffBy = "";
+function swingAtFriend() {   // friendly fire: you can hit your friends (only hurts in Survival)
+  if (!net.role || dim !== 0) return false;
+  const f = friendAtCrosshair(mode === "creative" ? 6 : 3.6);
+  if (!f || (target && target.t < f.d)) return false;
+  const m = mobAtCrosshair(f.d); if (m) return false;   // a creature is closer
+  if (atkCool > 0) return true;
+  const st = slots[selSlot], tool = st && BLOCKS[st.id].tool;
+  let dmg = (tool && tool.dmg ? tool.dmg : 1) + enchLevel(st, "keen") * 1.25;
+  const crit = !P.onGround && P.vel.y < -1 && !P.inWater;
+  const q = f.a.g.position;
+  if (crit) { dmg *= 1.5; puff(q.x, q.y + 1.3, q.z, "crit", 10); }
+  atkCool = tool && tool.type === "sword" ? .42 : .55; handSwing = 1; exhaust(.1);
+  sfx.punch([q.x, q.y + 1, q.z], crit);
+  const hit = { t: "hit", to: f.id, dmg: +dmg.toFixed(2), x: +P.pos.x.toFixed(2), z: +P.pos.z.toFixed(2) };
+  if (net.role === "host") { const c = net.conns.get(f.id); if (c) try { c.conn.send({ ...hit, by: "host" }); } catch (e) {} }
+  else netSend(hit);
+  if (survival() && tool && tool.type !== "armor") wearTool(tool.type === "sword" ? 1 : 2);
+  return true;
+}
 function swingAtMob(force) {   // returns true when a creature (not a block) is in front of you
+  if (swingAtFriend()) return true;
   const m = mobAtCrosshair(mode === "creative" ? 6 : 3.6);
   if (!m || (target && target.t < m.d)) return false;
   if (atkCool > 0 && !force) return true;
@@ -4803,12 +4838,23 @@ const net = { role: null, peer: null, conns: new Map(), host: null, code: "", my
 let playerName = store.get("blockhaven.name", "") || ("Builder" + (100 + Math.random() * 900 | 0));
 const cleanName = n => String(n || "").replace(/[^\w \-]/g, "").trim().slice(0, 16) || "Friend";
 const CODE_CH = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+const MAX_PLAYERS = 4;   // you plus 3 friends
+const myPid = Math.random().toString(36).slice(2, 10) + Date.now().toString(36);   // lets a friend who drops out get their spot back
+const PEER_SRC = ["https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js", "https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"];
 function loadPeer() {
   return new Promise((res, rej) => {
     if (window.Peer) return res();
-    const s = document.createElement("script"); s.src = "https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js";
-    s.onload = () => window.Peer ? res() : rej(new Error("x")); s.onerror = () => rej(new Error("x"));
-    document.head.appendChild(s);
+    let i = 0;
+    const next = () => {
+      if (window.Peer) return res();
+      if (i >= PEER_SRC.length) return rej(new Error("x"));
+      const s = document.createElement("script"); s.src = PEER_SRC[i++];
+      const t = setTimeout(() => { s.onload = s.onerror = null; next(); }, 10000);
+      s.onload = () => { clearTimeout(t); window.Peer ? res() : next(); };
+      s.onerror = () => { clearTimeout(t); next(); };
+      document.head.appendChild(s);
+    };
+    next();
   });
 }
 function netSend(m) {
@@ -4823,94 +4869,178 @@ function showInvite() {
 function updateInvite() {
   $("inviteCode").textContent = net.role === "host" ? net.code : "…";
   const names = [...net.conns.values()].map(c => c.name);
-  $("inviteStatus").textContent = net.role === "host" ? (names.length ? `${names.length} friend${names.length > 1 ? "s" : ""} here` : "Waiting for friends to join… (keep this world open)") : net.status || "Getting a code…";
+  $("inviteStatus").textContent = net.role === "host" ? (names.length ? `${names.length + 1} of ${MAX_PLAYERS} players here` + (names.length + 1 >= MAX_PLAYERS ? " (the world is full)" : "") : `Waiting for friends to join… (up to ${MAX_PLAYERS} players, keep this world open)`) : net.status || "Getting a code…";
   $("inviteList").textContent = names.length ? "Playing: " + names.join(", ") : "";
+  $("inviteRetry").hidden = !net.failed;
 }
+const newCode = () => Array.from({ length: 5 }, () => CODE_CH[Math.random() * CODE_CH.length | 0]).join("");
 async function hostGame() {
   if (dim !== 0) { toast("Go back to the normal world to invite friends."); return; }
+  if (net.role === "guest") { showInvite(); $("inviteCode").textContent = "…"; $("inviteStatus").textContent = "Only the person whose world this is can invite friends. Ask " + net.hostName + " for the code."; $("inviteRetry").hidden = true; return; }
   showInvite();
-  if (net.role === "host") return;
-  net.status = "Getting a code…"; updateInvite();
-  try { await loadPeer(); } catch (e) { net.status = "Couldn't load the friends system. Are you connected to the internet?"; updateInvite(); return; }
-  const tryOpen = (tries) => {
-    const code = Array.from({ length: 5 }, () => CODE_CH[Math.random() * CODE_CH.length | 0]).join("");
-    const peer = new Peer("blockhaven-" + code.toLowerCase());
-    peer.on("open", () => { net.peer = peer; net.role = "host"; net.code = code; net.myId = "host"; updateInvite(); });
-    peer.on("error", err => {
-      if (err.type === "unavailable-id" && tries < 5) { peer.destroy(); tryOpen(tries + 1); return; }
-      if (net.role !== "host") { net.status = "Friends system problem (" + err.type + "). Try again in a moment."; updateInvite(); }
-    });
-    peer.on("connection", conn => hostConn(conn));
-    peer.on("disconnected", () => { try { if (!peer.destroyed) peer.reconnect(); } catch (e) {} });
+  if (net.role === "host" || net.opening) return;
+  net.opening = true; net.failed = false; net.status = "Getting a code…"; updateInvite();
+  try { await loadPeer(); } catch (e) { net.opening = false; hostFail("Couldn't load the friends system. Check the internet (some school or blocked networks stop it), then press Try again."); return; }
+  openHost(0);
+}
+function hostFail(msg) { net.opening = false; net.failed = true; net.status = msg; updateInvite(); }
+function openHost(tries, keepCode) {
+  const code = keepCode || newCode();
+  let peer;
+  try { peer = new Peer("blockhaven-" + code.toLowerCase()); } catch (e) { hostFail("Friends system problem. Press Try again."); return; }
+  let opened = false, settled = false;
+  const retry = why => {
+    if (settled) return; settled = true; clearTimeout(giveUp); try { peer.destroy(); } catch (e) {}
+    if (tries < 2) { net.status = "Still getting a code… (try " + (tries + 2) + " of 3)"; updateInvite(); setTimeout(() => openHost(tries + 1, why === "taken" ? null : keepCode), why === "taken" ? 0 : 1500); }
+    else hostFail(keepCode ? "Lost the friends server. Press Try again to get a new code." : "Couldn't reach the friends server. It may be busy, or this network blocks it. Press Try again, or try a different wifi.");
   };
-  tryOpen(0);
+  const giveUp = setTimeout(() => { if (!opened) retry("slow"); }, 12000);
+  peer.on("open", () => {
+    if (opened) { net.status = ""; updateInvite(); return; }   // back on the server after a hiccup
+    opened = settled = true; clearTimeout(giveUp);
+    net.opening = false; net.failed = false; net.peer = peer; net.role = "host"; net.code = code; net.myId = "host"; net.status = ""; updateInvite();
+  });
+  peer.on("error", err => {
+    if (!opened) { retry(err.type === "unavailable-id" ? "taken" : "err"); return; }
+    // once the code is ours, errors here (like a friend typing a wrong code) don't stop the world
+  });
+  peer.on("connection", conn => { if (net.peer === peer) hostConn(conn); else try { conn.close(); } catch (e) {} });
+  // the code server can drop us now and then; friends already in stay connected, but keep the code alive for new ones
+  let backoff = 1000;
+  const reconnect = () => {
+    if (net.peer !== peer || peer.destroyed || !peer.disconnected) return;
+    try { peer.reconnect(); } catch (e) {}
+    backoff = Math.min(15000, backoff * 2); setTimeout(reconnect, backoff);
+  };
+  peer.on("disconnected", () => { if (net.peer === peer) { backoff = 1000; setTimeout(reconnect, backoff); } });
 }
 function hostConn(conn) {
   conn.on("data", m => onHostMsg(conn, m));
-  const drop = () => {
-    const c = net.conns.get(conn.peer); if (!c || c.conn !== conn) return;
-    net.conns.delete(conn.peer); removeAvatar(conn.peer); broadcast({ t: "leave", id: conn.peer });
-    toast(c.name + " left"); if (!$("invite").hidden) updateInvite();
-  };
-  conn.on("close", drop); conn.on("error", drop);
+  conn.on("close", () => dropConn(conn));
+  conn.on("error", () => {});   // not always the end of the link; "close" or the silence check handles real drops
+}
+function dropConn(conn, quiet) {
+  const c = net.conns.get(conn.peer); if (!c || c.conn !== conn) return;
+  net.conns.delete(conn.peer); try { conn.close(); } catch (e) {}
+  removeAvatar(conn.peer); broadcast({ t: "leave", id: conn.peer });
+  if (!quiet) toast(c.name + " left");
+  if (!$("invite").hidden) updateInvite();
 }
 function onHostMsg(conn, m) {
   if (!m || typeof m !== "object" || net.role !== "host") return;
   const id = conn.peer;
   if (m.t === "hello") {
-    if (net.conns.size >= 7) { conn.send({ t: "full" }); setTimeout(() => conn.close(), 600); return; }
+    const pid = typeof m.pid === "string" ? m.pid.slice(0, 40) : "";
+    let back = false;
+    for (const o of [...net.conns.values()]) if (pid && o.pid === pid) { dropConn(o.conn, true); back = true; }   // same friend, new link
+    if (net.conns.size >= MAX_PLAYERS - 1) { conn.send({ t: "full", max: MAX_PLAYERS }); setTimeout(() => conn.close(), 600); return; }
     const name = cleanName(m.name);
-    net.conns.set(id, { conn, name });
+    net.conns.set(id, { conn, name, pid, seen: performance.now() });
     conn.send({ t: "welcome", id, seed: SEED, mode, wtype: worldType, wbiome: wtBiome, edits: editsAll[0], boxes, dayTime, spawn, host: playerName });
     conn.send({ t: "join", id: "host", name: playerName });
     for (const [oid, o] of net.conns) if (oid !== id) conn.send({ t: "join", id: oid, name: o.name });
-    broadcast({ t: "join", id, name }, id);
-    addAvatar(id, name); toast(name + " joined!"); sfx.pop();
+    broadcast({ t: "join", id, name, back: back || !!m.back }, id);
+    addAvatar(id, name); toast(back || m.back ? name + " is back!" : name + " joined!"); sfx.pop();
     if (!$("invite").hidden) updateInvite();
     return;
   }
-  if (!net.conns.has(id)) return;
+  const c = net.conns.get(id); if (!c) return;
+  c.seen = performance.now();
+  if (m.t === "ping") { try { conn.send({ t: "pong" }); } catch (e) {} return; }
+  if (m.t === "hit") {
+    if (typeof m.to !== "string" || !Number.isFinite(m.dmg)) return;
+    const hit = { t: "hit", to: m.to, by: id, dmg: clamp(m.dmg, 0, 20), x: +m.x || 0, z: +m.z || 0 };
+    if (m.to === "host") handleNet(hit); else { const o = net.conns.get(m.to); if (o) try { o.conn.send(hit); } catch (e) {} }
+    return;
+  }
   if (!["pos", "edit", "box"].includes(m.t)) return;
   m.id = id;
   if (handleNet(m)) broadcast(m, id);
 }
-async function joinGame() {
+function joinGame() {
   const code = $("codeIn").value.trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
   const st = $("joinStatus");
   playerName = cleanName($("nameIn").value); store.set("blockhaven.name", playerName);
   if (code.length !== 5) { st.textContent = "Codes have 5 letters, like ABCDE."; return; }
   netLeave();
   st.textContent = "Connecting…";
-  try { await loadPeer(); } catch (e) { st.textContent = "Couldn't load the friends system. Are you connected to the internet?"; return; }
-  const peer = new Peer(); net.peer = peer;
+  guestConnect(code, false);
+}
+// connect to a friend's world; "back" means we were already in it and lost the link
+async function guestConnect(code, back) {
+  const st = $("joinStatus");
+  const fail = msg => {
+    if (back) { guestRetry(msg); return; }
+    st.textContent = msg; netLeave();
+  };
+  try { await loadPeer(); } catch (e) { fail("Couldn't load the friends system. Check the internet (some school or blocked networks stop it)."); return; }
+  if (back && !net.rejoin) return;
+  let peer;
+  try { peer = new Peer(); } catch (e) { fail("Couldn't connect."); return; }
+  net.peer = peer;
   let done = false;
-  const fail = msg => { if (done) return; done = true; st.textContent = msg; netLeave(); };
-  const to = setTimeout(() => fail("Couldn't reach that world. Check the code, and make sure your friend has the Invite screen open."), 15000);
-  peer.on("error", err => { clearTimeout(to); fail(err.type === "peer-unavailable" ? "No world with that code right now. Check the code!" : "Couldn't connect (" + err.type + ")."); });
+  const end = msg => { if (done) return; done = true; clearTimeout(to); if (net.peer === peer) { try { peer.destroy(); } catch (e) {} net.peer = null; net.host = null; } fail(msg); };
+  const to = setTimeout(() => end("Couldn't reach that world. Check the code, and make sure your friend has the Invite screen open."), 15000);
+  peer.on("error", err => { if (!done) end(err.type === "peer-unavailable" ? "No world with that code right now. Check the code!" : "Couldn't connect (" + err.type + ")."); });
+  peer.on("disconnected", () => { setTimeout(() => { try { if (net.peer === peer && !peer.destroyed && peer.disconnected) peer.reconnect(); } catch (e) {} }, 2000); });
   peer.on("open", () => {
     const conn = peer.connect("blockhaven-" + code.toLowerCase(), { reliable: true });
     net.host = conn;
-    conn.on("open", () => conn.send({ t: "hello", name: playerName }));
+    conn.on("open", () => conn.send({ t: "hello", name: playerName, pid: myPid, back }));
     conn.on("data", m => {
       if (!m || typeof m !== "object") return;
+      net.lastHost = performance.now();
       if (m.t === "welcome") {
         clearTimeout(to); done = true;
+        const keep = back ? { slots: slots.map(s => s && { ...s }), armor: armor.slice(), player: { x: P.pos.x, y: P.pos.y, z: P.pos.z, yaw: P.yaw, pitch: P.pitch, health: P.health, flying: P.flying, food: P.food, sat: P.sat, air: P.air, xp: P.xp, level: P.level, enchSeed: P.enchSeed || 1 } } : {};
+        net.rejoin = null; hideNetNote();
         net.role = "guest"; net.myId = m.id; net.hostName = cleanName(m.host); net.code = code;
         st.textContent = "";
-        beginWorld({ seed: m.seed >>> 0, mode: m.mode, wtype: m.wtype, wbiome: m.wbiome, edits: m.edits, boxes: m.boxes, dayTime: m.dayTime, spawn: m.spawn }, null);
-      } else if (m.t === "full") { clearTimeout(to); fail("That world is full (8 players max)."); }
-      else if (net.role === "guest") handleNet(m);
+        beginWorld({ seed: m.seed >>> 0, mode: m.mode, wtype: m.wtype, wbiome: m.wbiome, edits: m.edits, boxes: m.boxes, dayTime: m.dayTime, spawn: m.spawn, ...keep }, null);
+        if (back) toast("Back in " + net.hostName + "'s world!");
+      } else if (m.t === "full") { done = true; clearTimeout(to); net.rejoin = null; hideNetNote(); if (back) { guestGone("That world is full now (" + MAX_PLAYERS + " players max)."); } else { st.textContent = "That world is full (" + MAX_PLAYERS + " players max)."; netLeave(); } }
+      else if (m.t === "bye") { if (net.host === conn) guestGone("The world you were in closed."); }
+      else if (net.role === "guest" && net.host === conn) handleNet(m);
     });
-    conn.on("close", () => {
-      if (net.role === "guest") { quitToTitle(); hideScreens(); $("friends").hidden = false; $("joinStatus").textContent = "The world you were in closed."; }
-    });
+    conn.on("close", () => { if (net.role === "guest" && net.host === conn) guestLost(); });
   });
 }
+const netNote = msg => { const n = $("netNote"); n.textContent = msg; n.hidden = false; };
+const hideNetNote = () => { $("netNote").hidden = true; };
+function guestLost() {   // the link to the world dropped: try to get back in instead of kicking you out
+  if (net.role !== "guest" || net.rejoin) return;
+  net.rejoin = { code: net.code, until: performance.now() + 45000 };
+  const old = net.peer; net.peer = null; net.host = null;
+  try { old && old.destroy(); } catch (e) {}
+  netNote("Lost the link to " + net.hostName + "'s world. Reconnecting…");
+  guestConnect(net.rejoin.code, true);
+}
+function guestRetry() {
+  if (!net.rejoin || net.role !== "guest") return;
+  if (performance.now() > net.rejoin.until) { guestGone("Lost the link to the world and couldn't get back in."); return; }
+  setTimeout(() => { if (net.rejoin && net.role === "guest") guestConnect(net.rejoin.code, true); }, 2500);
+}
+function guestGone(msg) {
+  net.rejoin = null; hideNetNote();
+  quitToTitle(); hideScreens(); $("friends").hidden = false; $("joinStatus").textContent = msg;
+}
 function netLeave() {
-  if (net.peer) { try { net.peer.destroy(); } catch (e) {} }
-  net.peer = null; net.role = null; net.host = null; net.conns.clear(); net.code = ""; net.status = "";
+  if (net.role === "host") broadcast({ t: "bye" });
+  const p = net.peer;
+  if (p) { if (net.role === "host") setTimeout(() => { try { p.destroy(); } catch (e) {} }, 300); else try { p.destroy(); } catch (e) {} }
+  net.peer = null; net.role = null; net.host = null; net.conns.clear(); net.code = ""; net.status = ""; net.rejoin = null; net.opening = false; net.failed = false;
+  hideNetNote();
   for (const a of avatars.values()) scene.remove(a.g); avatars.clear();
 }
+// keep-alive: friends ping the host every few seconds; a quiet link gets fixed or cleared
+setInterval(() => {
+  if (net.role === "guest" && net.host && !net.rejoin) {
+    try { net.host.send({ t: "ping" }); } catch (e) {}
+    if (!document.hidden && net.lastHost && performance.now() - net.lastHost > 20000) guestLost();
+  }
+  if (net.role === "host") for (const c of [...net.conns.values()]) if (performance.now() - c.seen > 90000) dropConn(c.conn);
+}, 3000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden && net.role === "guest") net.lastHost = Math.max(net.lastHost || 0, performance.now() - 15000); });
 const okInt = v => Number.isInteger(v) && Math.abs(v) < 1e7;
 function handleNet(m) {   // returns true if the host should pass it on
   switch (m.t) {
@@ -4938,6 +5068,12 @@ function handleNet(m) {   // returns true if the host should pass it on
       return true;
     }
     case "time": if (Number.isFinite(m.d)) dayTime = m.d; return false;
+    case "hit": {
+      if (m.to !== net.myId || !Number.isFinite(m.dmg) || state !== "play" || dim !== 0) return false;
+      const a = avatars.get(m.by); ffBy = a ? a.name : "A friend";
+      hurt(clamp(m.dmg, 0, 20), { x: +m.x || 0, z: +m.z || 0 }, "friend");
+      return false;
+    }
   }
   return false;
 }
@@ -5203,6 +5339,7 @@ $("sndSeg").onclick = e => { if (!e.target.dataset.s) return; sfx.on = e.target.
 $("nameIn2").onchange = e => { playerName = cleanName(e.target.value); store.set("blockhaven.name", playerName); e.target.value = playerName; };
 $("resumeBtn").onclick = resumeGame;
 $("inviteBtn").onclick = hostGame;
+$("inviteRetry").onclick = () => { net.failed = false; hostGame(); };
 $("inviteBack").onclick = () => { $("invite").hidden = true; $("pause").hidden = false; refreshPause(); };
 $("saveQuitBtn").onclick = quitToTitle;
 $("invClose").onclick = closeInv;

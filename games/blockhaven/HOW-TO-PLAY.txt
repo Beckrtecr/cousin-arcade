@@ -127,3 +127,18 @@ MOBILE MODE
 - On small screens the hotbar and menus shrink to fit. Settings > Screen buttons
   size makes the buttons bigger or smaller. Hold the phone sideways for the
   biggest view.
+
+PLAYING WITH FRIENDS (update)
+- Each world holds up to 4 players: the person whose world it is plus 3 friends.
+  A 5th person is told the world is full.
+- Friendly fire is on: hitting a friend hurts them in Survival (swords hit
+  harder). In Creative nobody gets hurt.
+- If a friend's internet hiccups, they stay in the world and the game reconnects
+  them on its own, keeping their stuff. They only go back to the title if it
+  can't get back in within about 45 seconds, or the world closes.
+- If Invite Friends can't get a code, it tries 3 times, then says why and shows a
+  Try again button. If it keeps failing, that network may block the friends
+  server (some school or parent-controlled networks do). Try another wifi, turn
+  off an ad blocker for the game, or have someone else host.
+- Only the person whose world it is can invite. If you joined someone else's
+  world, ask them for the code.
