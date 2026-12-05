@@ -92,4 +92,11 @@ const GAMES = [
     thumbnail: "games/blockhaven/thumb.svg",
     color: "#5aa53c",
   },
+  {
+    title: "Boost Ball",
+    maker: "Cousin Crew",
+    folder: "games/boost-ball",
+    thumbnail: "games/boost-ball/thumb.svg",
+    color: "#3aa6ff",
+  },
 ];

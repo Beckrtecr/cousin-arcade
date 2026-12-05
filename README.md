@@ -18,6 +18,7 @@ It is plain HTML, CSS and JavaScript. There is no build step, no install and no 
 | **Duck Dash** | Endless hopper: cross busy roads, ride logs and lily pads over rivers, and dodge trains. Collect coins to unlock 9 characters. | Arrow keys or WASD to hop (or click to hop forward). On a phone, tap to hop forward and swipe to hop left, right or back. P pauses. |
 | **Canyon Comet** | A 3D endless runner through a sunset canyon. Jump fences, slide under signs, dodge rock pillars, rolling boulders and steam ore trains (or ride on top). Trip twice and Dusty the coyote catches you. Grab sunstones, power-ups (magnet, shield, comet glide, double score, spring boots, gold rush, mystery box) and the letters of the daily word. Sandboards save you from one crash. 12 runners to unlock. | Left/right or A/D to switch trail, Up, W or Space to jump, Down or S to slide, B or Shift for a sandboard. On a phone, swipe to move and double-tap for a sandboard. P pauses, M toggles sound. |
 | **Blockhaven** | A block-building sandbox with endless worlds. Mine, craft and build in Creative or Survival, explore 20 biomes, caves and villages with Iron Guardians, sleep in beds, and wire up levers, plates and lamps with Spark Wire. Play with friends online. Full guide in `games/blockhaven/HOW-TO-PLAY.txt`. | WASD to move, mouse to look, left click to mine, right click to place or use, Space to jump, E for your bag, 1-9 to pick a hotbar slot. On a phone (mobile mode), use the joystick to walk, drag to look, tap to hit, and the USE, JUMP, DOWN and BAG buttons. |
+| **Boost Ball** | Rocket-powered car soccer in a lit-up stadium. Smart bots (Easy, Normal, Hard), demolitions at full boost speed, and a garage of car skins you unlock with coins earned in matches. | A/D or arrows to drive and spin in the air, Space or W to jump (jump again with a direction to flip), Shift or K to boost. Play vs bots, up to 4 on one computer (two keyboards plus gamepads), or online with up to 4: one person hosts and shares a room code. On a phone (mobile mode), use the joystick and the JUMP and BOOST buttons. |
 
 ## Playing locally
 
@@ -29,7 +30,7 @@ python3 -m http.server 8000
 
 Then open <http://localhost:8000> in your browser.
 
-Opening `index.html` straight from your files (double clicking it) mostly works too, but a local server is more reliable, because some browsers block things on `file://` pages. Notebook Brawl's online play also needs an internet connection, since it loads PeerJS from a CDN. Canyon Comet and Blockhaven use Three.js for their 3D graphics; a copy (`three.min.js`, MIT licence) lives in each game's folder so they work offline. Blockhaven's online play needs an internet connection.
+Opening `index.html` straight from your files (double clicking it) mostly works too, but a local server is more reliable, because some browsers block things on `file://` pages. Notebook Brawl's and Boost Ball's online play also need an internet connection, since they load PeerJS from a CDN. Canyon Comet and Blockhaven use Three.js for their 3D graphics; a copy (`three.min.js`, MIT licence) lives in each game's folder so they work offline. Blockhaven's online play needs an internet connection.
 
 ## Adding a game
 
