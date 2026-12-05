@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#02080c"/><stop offset="1" stop-color="#0c2a33"/></linearGradient>
+    <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a4450"/><stop offset="1" stop-color="#06131a"/></linearGradient>
+    <radialGradient id="lamp" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#e8fdff" stop-opacity=".9"/><stop offset="1" stop-color="#e8fdff" stop-opacity="0"/></radialGradient>
+    <linearGradient id="beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dcfffa" stop-opacity=".16"/><stop offset="1" stop-color="#dcfffa" stop-opacity="0"/></linearGradient>
+    <linearGradient id="blue" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9dd2ff"/><stop offset=".45" stop-color="#3aa6ff"/><stop offset="1" stop-color="#174e86"/></linearGradient>
+    <linearGradient id="orange" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc597"/><stop offset=".45" stop-color="#ff8c2e"/><stop offset="1" stop-color="#8f4514"/></linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f2fdff"/><stop offset=".5" stop-color="#86bfd1"/><stop offset="1" stop-color="#1d3a45"/></linearGradient>
+    <linearGradient id="flame" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#ffffff"/><stop offset=".25" stop-color="#fff3b0"/><stop offset=".6" stop-color="#ffb23d"/><stop offset="1" stop-color="#ff5a1f" stop-opacity="0"/></linearGradient>
+    <radialGradient id="ballg" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#d6e4ea"/><stop offset="1" stop-color="#7c9099"/></radialGradient>
+    <radialGradient id="halo" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ff8c2e" stop-opacity=".7"/><stop offset="1" stop-color="#ff8c2e" stop-opacity="0"/></radialGradient>
+    <radialGradient id="boom" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff3b0"/><stop offset=".35" stop-color="#ffb23d" stop-opacity=".9"/><stop offset="1" stop-color="#ff3b1f" stop-opacity="0"/></radialGradient>
+    <linearGradient id="title" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3a6"/><stop offset=".5" stop-color="#ffd23f"/><stop offset="1" stop-color="#ff9e1f"/></linearGradient>
+    <radialGradient id="vig" cx="50%" cy="55%" r="70%"><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></radialGradient>
+  </defs>
+
+  <!-- stadium -->
+  <rect width="320" height="200" fill="url(#sky)"/>
+  <rect width="320" height="12" fill="#050d11"/>
+  <g fill="url(#lamp)"><circle cx="30" cy="10" r="12"/><circle cx="90" cy="10" r="12"/><circle cx="150" cy="10" r="12"/><circle cx="210" cy="10" r="12"/><circle cx="270" cy="10" r="12"/></g>
+  <g fill="#f4feff"><rect x="24" y="8" width="12" height="3"/><rect x="84" y="8" width="12" height="3"/><rect x="144" y="8" width="12" height="3"/><rect x="204" y="8" width="12" height="3"/><rect x="264" y="8" width="12" height="3"/></g>
+  <!-- crowd -->
+  <g opacity=".35">
+    <g fill="#3aa6ff"><circle cx="10" cy="30" r="3"/><circle cx="34" cy="26" r="3"/><circle cx="58" cy="30" r="3"/><circle cx="82" cy="26" r="3"/><circle cx="106" cy="30" r="3"/><circle cx="130" cy="26" r="3"/><circle cx="22" cy="44" r="3.4"/><circle cx="48" cy="40" r="3.4"/><circle cx="74" cy="44" r="3.4"/><circle cx="100" cy="40" r="3.4"/><circle cx="126" cy="44" r="3.4"/><circle cx="12" cy="58" r="3.8"/><circle cx="40" cy="54" r="3.8"/><circle cx="68" cy="58" r="3.8"/><circle cx="96" cy="54" r="3.8"/><circle cx="124" cy="58" r="3.8"/></g>
+    <g fill="#ff8c2e"><circle cx="190" cy="30" r="3"/><circle cx="214" cy="26" r="3"/><circle cx="238" cy="30" r="3"/><circle cx="262" cy="26" r="3"/><circle cx="286" cy="30" r="3"/><circle cx="310" cy="26" r="3"/><circle cx="196" cy="44" r="3.4"/><circle cx="222" cy="40" r="3.4"/><circle cx="248" cy="44" r="3.4"/><circle cx="274" cy="40" r="3.4"/><circle cx="300" cy="44" r="3.4"/><circle cx="194" cy="58" r="3.8"/><circle cx="222" cy="54" r="3.8"/><circle cx="250" cy="58" r="3.8"/><circle cx="278" cy="54" r="3.8"/><circle cx="306" cy="58" r="3.8"/></g>
+    <g fill="#cfd8dc"><circle cx="160" cy="28" r="3"/><circle cx="150" cy="44" r="3.4"/><circle cx="170" cy="44" r="3.4"/><circle cx="158" cy="58" r="3.8"/></g>
+  </g>
+  <!-- light beams -->
+  <path d="M84 12H96L150 150H30Z" fill="url(#beam)"/><path d="M204 12H216L290 150H170Z" fill="url(#beam)"/>
+  <!-- goals -->
+  <rect x="0" y="96" width="18" height="54" fill="#3aa6ff" opacity=".28"/><rect x="0" y="92" width="20" height="4" fill="#3aa6ff"/>
+  <rect x="302" y="96" width="18" height="54" fill="#ff8c2e" opacity=".28"/><rect x="300" y="92" width="20" height="4" fill="#ff8c2e"/>
+  <g stroke-opacity=".45" stroke-width=".7"><path d="M0 104H18M0 114H18M0 124H18M0 134H18M0 144H18M6 96V150M12 96V150" stroke="#9dd2ff"/><path d="M302 104H320M302 114H320M302 124H320M302 134H320M302 144H320M308 96V150M314 96V150" stroke="#ffc597"/></g>
+  <!-- floor -->
+  <rect y="150" width="320" height="50" fill="url(#floor)"/>
+  <rect y="150" width="320" height="1.6" fill="#e9fffa" opacity=".9"/>
+  <ellipse cx="160" cy="166" rx="70" ry="6" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="1.2"/>
+  <rect y="182" width="320" height="18" fill="#03080a"/>
+
+  <!-- demolition burst -->
+  <circle cx="268" cy="132" r="26" fill="url(#boom)"/>
+  <g fill="#ff8c2e"><rect x="250" y="112" width="6" height="3" transform="rotate(-30 253 113)"/><rect x="282" y="108" width="5" height="3" transform="rotate(40 284 109)"/><rect x="290" y="128" width="6" height="3" transform="rotate(15 293 129)"/></g>
+  <g fill="#2a2f33"><rect x="262" y="104" width="5" height="3" transform="rotate(60 264 105)"/><rect x="244" y="128" width="5" height="3"/></g>
+
+  <!-- ball with trail -->
+  <path d="M112 100 Q150 86 176 80" stroke="#ff8c2e" stroke-opacity=".35" stroke-width="16" stroke-linecap="round" fill="none"/>
+  <circle cx="192" cy="78" r="26" fill="url(#halo)"/>
+  <g transform="translate(192 78)">
+    <circle r="14" fill="url(#ballg)"/>
+    <polygon points="0,-4.5 4.3,-1.4 2.6,3.6 -2.6,3.6 -4.3,-1.4" fill="#24353d"/>
+    <polygon points="0,-14 4.5,-12 0,-9 -4.5,-12" fill="#24353d"/><polygon points="13.4,-4.4 12.4,1.5 9,-1.8" fill="#24353d"/><polygon points="-13.4,-4.4 -12.4,1.5 -9,-1.8" fill="#24353d"/>
+    <ellipse cx="-5" cy="-6" rx="3.6" ry="2" fill="#fff" opacity=".8" transform="rotate(-35 -5 -6)"/>
+    <circle r="14" fill="none" stroke="#dcf8ff" stroke-width="1"/>
+  </g>
+
+  <!-- blue car, airborne and boosting -->
+  <g transform="translate(118 112) rotate(-18) scale(1.15)">
+    <path d="M-44 -11 Q-62 -8 -76 -5 Q-62 -2 -44 1Z" fill="url(#flame)"/>
+    <path d="M-42 -4L-40 -13L-14 -14L4 -26L18 -26L30 -12L42 -8L42 2L-42 2Z" fill="url(#blue)" stroke="#0b1d2c" stroke-width="1.4" stroke-linejoin="round"/>
+    <path d="M-60 -11H70V-8.4H-60ZM-60 -6.6H70V-4H-60Z" fill="#f4f7f6" clip-path="none" opacity=".9" transform="scale(.62 1) translate(4 0)"/>
+    <path d="M-8 -15L6 -23L16 -23L25 -13Z" fill="url(#glass)" stroke="#123a5c" stroke-width="1.2"/>
+    <rect x="-48" y="-25" width="15" height="4" fill="#174e86"/><rect x="-48" y="-25" width="15" height="1.6" fill="#f4f7f6"/><rect x="-41" y="-21" width="3" height="9" fill="#1a1f21"/>
+    <rect x="37" y="-9" width="5" height="4" fill="#fffbe0"/>
+    <g><circle cx="-25" cy="5" r="10" fill="#0e1214"/><circle cx="-25" cy="5" r="6" fill="#c5d0d4"/><circle cx="-25" cy="5" r="2" fill="#1a1f21"/><circle cx="26" cy="5" r="10" fill="#0e1214"/><circle cx="26" cy="5" r="6" fill="#c5d0d4"/><circle cx="26" cy="5" r="2" fill="#1a1f21"/></g>
+  </g>
+
+  <!-- orange car on the ground, facing left -->
+  <g transform="translate(232 135) scale(-1.05 1.05)">
+    <path d="M-44 -2L-43 -11L-14 -14L2 -21L16 -20L28 -11L46 -5L46 3L-44 3Z" fill="url(#orange)" stroke="#2c1406" stroke-width="1.4" stroke-linejoin="round"/>
+    <path d="M-40 -6L-10 -12L-12 -6L18 -13L15 -7L44 -10L43 -4L13 0L16 -4L-14 1L-12 -3L-40 1Z" fill="#1d2326" opacity=".85"/>
+    <path d="M-6 -15L4 -19L14 -19L23 -12Z" fill="url(#glass)" stroke="#5a2a0c" stroke-width="1.2"/>
+    <rect x="41" y="-6" width="5" height="4" fill="#fffbe0"/>
+    <g><circle cx="-27" cy="6" r="9" fill="#0e1214"/><circle cx="-27" cy="6" r="5.5" fill="#ffd24a"/><circle cx="-27" cy="6" r="1.8" fill="#1a1f21"/><circle cx="27" cy="6" r="9" fill="#0e1214"/><circle cx="27" cy="6" r="5.5" fill="#ffd24a"/><circle cx="27" cy="6" r="1.8" fill="#1a1f21"/></g>
+  </g>
+  <ellipse cx="232" cy="152" rx="40" ry="3" fill="#000" opacity=".4"/>
+
+  <rect width="320" height="200" fill="url(#vig)"/>
+
+  <!-- title -->
+  <g font-family="Arial Black, Arial" font-weight="900" text-anchor="middle" stroke="#03121a" stroke-width="6" stroke-linejoin="round" paint-order="stroke">
+    <text x="88" y="52" font-size="32" fill="#3aa6ff">BOOST</text>
+    <text x="232" y="52" font-size="32" fill="url(#title)">BALL</text>
+  </g>
+  <!-- badges -->
+  <g transform="translate(246 190)">
+    <rect x="-46" y="-10" width="92" height="18" rx="9" fill="#06131a" stroke="#6ff0a8" stroke-width="1.5"/>
+    <circle cx="-34" cy="-1" r="3.5" fill="#6ff0a8"/>
+    <text x="5" y="3.2" text-anchor="middle" font-family="Arial Black, Arial" font-weight="900" font-size="9.5" fill="#fff">ONLINE · 4P</text>
+  </g>
+  <g transform="translate(70 190)">
+    <rect x="-52" y="-10" width="104" height="18" rx="9" fill="#06131a" stroke="#ffd23f" stroke-width="1.5"/>
+    <text x="0" y="3.2" text-anchor="middle" font-family="Arial Black, Arial" font-weight="900" font-size="9.5" fill="#fff">1P · 4P · CPU</text>
+  </g>
+</svg>
